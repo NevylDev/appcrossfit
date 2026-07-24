@@ -424,6 +424,98 @@ export interface Database {
         Insert: Partial<BoxFeatureOverride>;
         Update: Partial<BoxFeatureOverride>;
       };
+      box_deletion_jobs: {
+        Row: {
+          id: string;
+          box_id: string;
+          box_slug: string | null;
+          box_name: string | null;
+          requested_by_user_id: string | null;
+          status:
+            | "pending"
+            | "postgres_in_progress"
+            | "postgres_failed"
+            | "postgres_completed"
+            | "cleanup_in_progress"
+            | "cleanup_partial"
+            | "completed";
+          profile_ids: unknown; // JSONB array of UUID strings
+          auth_user_ids: unknown;
+          storage_object_paths: unknown;
+          auth_failed_user_ids: unknown;
+          storage_failed_paths: unknown;
+          postgres_attempts: number;
+          storage_attempts: number;
+          auth_attempts: number;
+          postgres_completed_at: string | null;
+          storage_completed_at: string | null;
+          auth_completed_at: string | null;
+          completed_at: string | null;
+          last_error: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          box_id: string;
+          box_slug?: string | null;
+          box_name?: string | null;
+          requested_by_user_id?: string | null;
+          status?:
+            | "pending"
+            | "postgres_in_progress"
+            | "postgres_failed"
+            | "postgres_completed"
+            | "cleanup_in_progress"
+            | "cleanup_partial"
+            | "completed";
+          profile_ids?: unknown;
+          auth_user_ids?: unknown;
+          storage_object_paths?: unknown;
+          auth_failed_user_ids?: unknown;
+          storage_failed_paths?: unknown;
+          postgres_attempts?: number;
+          storage_attempts?: number;
+          auth_attempts?: number;
+          postgres_completed_at?: string | null;
+          storage_completed_at?: string | null;
+          auth_completed_at?: string | null;
+          completed_at?: string | null;
+          last_error?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          box_id?: string;
+          box_slug?: string | null;
+          box_name?: string | null;
+          requested_by_user_id?: string | null;
+          status?:
+            | "pending"
+            | "postgres_in_progress"
+            | "postgres_failed"
+            | "postgres_completed"
+            | "cleanup_in_progress"
+            | "cleanup_partial"
+            | "completed";
+          profile_ids?: unknown;
+          auth_user_ids?: unknown;
+          storage_object_paths?: unknown;
+          auth_failed_user_ids?: unknown;
+          storage_failed_paths?: unknown;
+          postgres_attempts?: number;
+          storage_attempts?: number;
+          auth_attempts?: number;
+          postgres_completed_at?: string | null;
+          storage_completed_at?: string | null;
+          auth_completed_at?: string | null;
+          completed_at?: string | null;
+          last_error?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
   };
 }

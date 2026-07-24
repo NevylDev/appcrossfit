@@ -28,6 +28,24 @@ import { cn } from "@/lib/utils";
 
 const MENU_WIDTH = 180;
 
+type CleanupNotice = {
+  operationId: string;
+  status: string;
+  pendingAuthCount: number;
+  pendingStorageCount: number;
+};
+
+type DeleteApiPayload = {
+  success?: boolean;
+  status?: string;
+  operationId?: string;
+  pendingAuthCount?: number;
+  pendingStorageCount?: number;
+  requiresCleanupRetry?: boolean;
+  error?: string;
+  message?: string | null;
+};
+
 type MenuAnchor = {
   box: BoxWithStats;
   top: number;
@@ -271,7 +289,10 @@ export function AthronBoxesTable({
   const tc = useTranslations("common");
   const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [retryingCleanup, setRetryingCleanup] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cleanupNotice, setCleanupNotice] = useState<CleanupNotice | null>(null);
+  const [cleanupInfo, setCleanupInfo] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BoxWithStats | null>(null);
   const [renameTarget, setRenameTarget] = useState<BoxWithStats | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
@@ -357,16 +378,17 @@ export function AthronBoxesTable({
   };
 
   const handleDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || loadingId) return;
     setLoadingId(deleteTarget.id);
     setError(null);
+    setCleanupInfo(null);
 
     const res = await fetch(`/api/admin-athron/boxes/${deleteTarget.id}`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ confirmSlug }),
     });
-    const data = await res.json();
+    const data = (await res.json()) as DeleteApiPayload;
 
     if (!res.ok) {
       setError(data.error ?? tc("error"));
@@ -377,6 +399,62 @@ export function AthronBoxesTable({
     setDeleteTarget(null);
     setConfirmSlug("");
     setLoadingId(null);
+
+    const needsRetry =
+      data.requiresCleanupRetry === true || data.status === "cleanup_partial";
+
+    if (needsRetry && data.operationId) {
+      setCleanupNotice({
+        operationId: data.operationId,
+        status: data.status ?? "cleanup_partial",
+        pendingAuthCount: data.pendingAuthCount ?? 0,
+        pendingStorageCount: data.pendingStorageCount ?? 0,
+      });
+      setCleanupInfo(null);
+    } else {
+      setCleanupNotice(null);
+      setCleanupInfo(null);
+    }
+
+    router.refresh();
+  };
+
+  const handleRetryCleanup = async () => {
+    if (!cleanupNotice || retryingCleanup) return;
+    setRetryingCleanup(true);
+    setError(null);
+    setCleanupInfo(null);
+
+    const res = await fetch(
+      `/api/admin-athron/boxes/deletion-jobs/${cleanupNotice.operationId}/retry`,
+      { method: "POST" }
+    );
+    const data = (await res.json()) as DeleteApiPayload;
+
+    setRetryingCleanup(false);
+
+    if (!res.ok) {
+      setError(data.error ?? tc("error"));
+      router.refresh();
+      return;
+    }
+
+    const stillPartial =
+      data.requiresCleanupRetry === true || data.status === "cleanup_partial";
+
+    if (stillPartial && data.operationId) {
+      setCleanupNotice({
+        operationId: data.operationId,
+        status: data.status ?? "cleanup_partial",
+        pendingAuthCount: data.pendingAuthCount ?? 0,
+        pendingStorageCount: data.pendingStorageCount ?? 0,
+      });
+      setCleanupInfo(t("deleteCleanupStillPartial"));
+    } else {
+      setCleanupNotice(null);
+      setCleanupInfo(t("deleteCleanupCompleted"));
+    }
+
     router.refresh();
   };
 
@@ -392,6 +470,48 @@ export function AthronBoxesTable({
     <div className="space-y-4">
       {error && !deleteTarget && !renameTarget && (
         <p className="text-sm text-red-400">{error}</p>
+      )}
+
+      {cleanupInfo && !cleanupNotice && (
+        <p className="text-sm text-emerald-400/90">{cleanupInfo}</p>
+      )}
+
+      {cleanupNotice && (
+        <div
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 space-y-3"
+          role="status"
+        >
+          <p className="text-sm text-amber-100">{t("deleteCleanupPartial")}</p>
+          <ul className="text-xs text-amber-100/80 list-disc pl-4 space-y-1">
+            {cleanupNotice.pendingAuthCount > 0 && (
+              <li>
+                {t("deleteCleanupPendingAuth", {
+                  count: cleanupNotice.pendingAuthCount,
+                })}
+              </li>
+            )}
+            {cleanupNotice.pendingStorageCount > 0 && (
+              <li>
+                {t("deleteCleanupPendingStorage", {
+                  count: cleanupNotice.pendingStorageCount,
+                })}
+              </li>
+            )}
+          </ul>
+          {cleanupInfo && (
+            <p className="text-xs text-amber-100/70">{cleanupInfo}</p>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="border-amber-500/40"
+            disabled={retryingCleanup}
+            onClick={() => void handleRetryCleanup()}
+          >
+            {retryingCleanup ? tc("loading") : t("deleteCleanupRetry")}
+          </Button>
+        </div>
       )}
 
       <div className="md:hidden space-y-3">

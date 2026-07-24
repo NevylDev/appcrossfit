@@ -30,5 +30,5 @@ export async function requireSuperAdminApi() {
     };
   }
 
-  return { ok: true as const };
+  return { ok: true as const, userId: user.id };
 }

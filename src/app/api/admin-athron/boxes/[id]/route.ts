@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteBoxPermanently } from "@/lib/box/delete-box";
+import {
+  deleteBoxPermanently,
+  toDeleteApiResponse,
+} from "@/lib/box/delete-box";
 import { requireSuperAdminApi } from "@/lib/auth/super-admin-api";
 import {
   updateBoxName,
@@ -73,9 +76,9 @@ export async function DELETE(
   if ("error" in auth && auth.error) return auth.error;
 
   const { id } = await params;
-  const body = await request.json().catch(() => ({}));
+  const payload = await request.json().catch(() => ({}));
   const confirmSlug =
-    typeof body.confirmSlug === "string" ? body.confirmSlug : "";
+    typeof payload.confirmSlug === "string" ? payload.confirmSlug : "";
 
   if (!confirmSlug.trim()) {
     return NextResponse.json(
@@ -84,14 +87,18 @@ export async function DELETE(
     );
   }
 
-  const result = await deleteBoxPermanently(id, confirmSlug);
+  const requestedByUserId =
+    "userId" in auth && typeof auth.userId === "string" ? auth.userId : null;
+
+  const result = await deleteBoxPermanently(id, confirmSlug, {
+    requestedByUserId,
+  });
+  const responseBody = toDeleteApiResponse(result);
+
   if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: 400 });
+    return NextResponse.json(responseBody, { status: 400 });
   }
 
-  return NextResponse.json({
-    success: true,
-    deletedUsers: result.deletedUsers,
-    deletedProfiles: result.deletedProfiles,
-  });
+  // 200 con cleanup_partial: PG OK, pero requiereCleanupRetry=true.
+  return NextResponse.json(responseBody);
 }
