@@ -41,35 +41,51 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
+      - name: Check Supabase isolation secrets
+        id: check-secrets
+        env:
+          SUPABASE_ISOLATION_TEST_URL: ${{ secrets.SUPABASE_ISOLATION_TEST_URL }}
+          SUPABASE_ISOLATION_TEST_ANON_KEY: ${{ secrets.SUPABASE_ISOLATION_TEST_ANON_KEY }}
+          SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$SUPABASE_ISOLATION_TEST_URL" ] && [ -n "$SUPABASE_ISOLATION_TEST_ANON_KEY" ] && [ -n "$SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Box isolation check skipped
+        if: steps.check-secrets.outputs.configured == 'false'
+        run: |
+          echo "Box isolation check skipped: required Supabase isolation secrets are not configured."
+
       - uses: actions/checkout@v4
+        if: steps.check-secrets.outputs.configured == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.check-secrets.outputs.configured == 'true'
         with:
           # Node 20 lacks native WebSocket; scripts use ws transport (see scripts/lib/supabase-script-client.ts)
           node-version: "20"
           cache: npm
 
       - name: Install dependencies
+        if: steps.check-secrets.outputs.configured == 'true'
         run: npm ci
 
       - name: Write .env.local for check-isolation (BD de prueba, no producción)
-        id: write-env
-        if: >-
-          secrets.SUPABASE_ISOLATION_TEST_URL != '' &&
-          secrets.SUPABASE_ISOLATION_TEST_ANON_KEY != '' &&
-          secrets.SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY != ''
+        if: steps.check-secrets.outputs.configured == 'true'
+        env:
+          SUPABASE_ISOLATION_TEST_URL: ${{ secrets.SUPABASE_ISOLATION_TEST_URL }}
+          SUPABASE_ISOLATION_TEST_ANON_KEY: ${{ secrets.SUPABASE_ISOLATION_TEST_ANON_KEY }}
+          SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY }}
         run: |
           {
-            echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.SUPABASE_ISOLATION_TEST_URL }}"
-            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ISOLATION_TEST_ANON_KEY }}"
-            echo "SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY }}"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$SUPABASE_ISOLATION_TEST_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$SUPABASE_ISOLATION_TEST_ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY"
           } > .env.local
 
       - name: Run box isolation check
-        if: steps.write-env.outcome == 'success'
+        if: steps.check-secrets.outputs.configured == 'true'
         run: npm run check-isolation
-
-      - name: Box isolation check skipped
-        if: steps.write-env.outcome == 'skipped'
-        run: |
-          echo "Box isolation check skipped: required Supabase isolation secrets are not configured."
