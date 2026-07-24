@@ -76,6 +76,16 @@ export async function POST(request: Request) {
       throw e;
     }
 
+    if (
+      body.marcaSnapshot &&
+      body.marcaSnapshot.usuario_id !== body.usuarioId
+    ) {
+      return NextResponse.json(
+        { error: "marcaSnapshot no corresponde a usuarioId" },
+        { status: 403 }
+      );
+    }
+
     const admin = createAdminClient();
     const { data: marca } = await admin
       .from("atleta_pr_marcas")
