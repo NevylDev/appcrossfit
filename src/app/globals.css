@@ -110,9 +110,12 @@
     -webkit-appearance: none;
     appearance: none;
     line-height: 1.25rem;
+    overflow: hidden;
   }
   .input-date-compact::-webkit-date-and-time-value {
     text-align: left;
+    margin: 0;
+    min-width: 0;
   }
   .input-date-compact::-webkit-datetime-edit,
   .input-date-compact::-webkit-datetime-edit-fields-wrapper,
@@ -120,6 +123,7 @@
   .input-date-compact::-webkit-datetime-edit-month-field,
   .input-date-compact::-webkit-datetime-edit-year-field {
     padding: 0;
+    margin: 0;
   }
   .input-date-compact::-webkit-calendar-picker-indicator {
     margin-left: auto;

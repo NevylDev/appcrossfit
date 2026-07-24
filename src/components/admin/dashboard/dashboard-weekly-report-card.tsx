@@ -3,7 +3,6 @@
 import { useMemo, useRef, useState } from "react";
 import { FileSpreadsheet, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { createDownloadGuard } from "@/lib/reporte-semanal/download-guard";
 import {
   isReportRangeSelectable,
@@ -155,40 +154,42 @@ export function DashboardWeeklyReportCard({
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 max-w-xl">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <label
                 htmlFor="report-from"
                 className="text-[11px] font-medium text-muted-foreground"
               >
                 {labels.fromLabel}
               </label>
-              <Input
+              <input
                 id="report-from"
                 type="date"
+                lang="es-MX"
                 value={from}
                 max={maxDate}
                 onChange={(e) => setFrom(e.target.value)}
                 disabled={loading}
-                className="min-h-11 bg-black/20 border-white/10 [color-scheme:dark] text-base"
+                className="input-date-compact [color-scheme:dark] border-white/10 bg-black/20"
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <label
                 htmlFor="report-to"
                 className="text-[11px] font-medium text-muted-foreground"
               >
                 {labels.toLabel}
               </label>
-              <Input
+              <input
                 id="report-to"
                 type="date"
+                lang="es-MX"
                 value={to}
                 min={from || undefined}
                 max={maxDate}
                 onChange={(e) => setTo(e.target.value)}
                 disabled={loading}
-                className="min-h-11 bg-black/20 border-white/10 [color-scheme:dark] text-base"
+                className="input-date-compact [color-scheme:dark] border-white/10 bg-black/20"
               />
             </div>
           </div>
