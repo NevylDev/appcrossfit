@@ -4,7 +4,6 @@ import { useMemo, useRef, useState } from "react";
 import { FileSpreadsheet, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatDisplayDate } from "@/lib/dates/format-display";
 import { createDownloadGuard } from "@/lib/reporte-semanal/download-guard";
 import {
   isReportRangeSelectable,
@@ -170,13 +169,8 @@ export function DashboardWeeklyReportCard({
                 max={maxDate}
                 onChange={(e) => setFrom(e.target.value)}
                 disabled={loading}
-                className="bg-black/20 border-white/10 [color-scheme:dark]"
+                className="min-h-11 bg-black/20 border-white/10 [color-scheme:dark] text-base"
               />
-              {from && (
-                <p className="text-[11px] text-foreground/80">
-                  {formatDisplayDate(from, "es")}
-                </p>
-              )}
             </div>
 
             <div className="space-y-1.5">
@@ -194,13 +188,8 @@ export function DashboardWeeklyReportCard({
                 max={maxDate}
                 onChange={(e) => setTo(e.target.value)}
                 disabled={loading}
-                className="bg-black/20 border-white/10 [color-scheme:dark]"
+                className="min-h-11 bg-black/20 border-white/10 [color-scheme:dark] text-base"
               />
-              {to && (
-                <p className="text-[11px] text-foreground/80">
-                  {formatDisplayDate(to, "es")}
-                </p>
-              )}
             </div>
           </div>
 
