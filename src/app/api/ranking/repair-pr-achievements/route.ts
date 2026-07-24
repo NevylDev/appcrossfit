@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimitOrNull } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -13,6 +14,9 @@ import {
 import { cleanupOrphanPrRankingEvents } from "@/lib/ranking/engine";
 
 export async function POST(request: Request) {
+  const limited = rateLimitOrNull(request, "ranking:repair-pr-achievements", 30);
+  if (limited) return limited;
+
   try {
     const supabase = await createClient();
     const {

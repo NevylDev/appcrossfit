@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { revokeAttendanceRanking } from "./engine";
+import { awardAchievement, revokeAchievement, revokeAttendanceRanking } from "./engine";
 
 type Row = Record<string, unknown>;
 
@@ -98,5 +98,124 @@ describe("revokeAttendanceRanking (regresión: pérdida de puntos WOD)", () => {
       clase_id: "c1",
       usuario_id: "u1",
     });
+  });
+});
+
+/**
+ * Mock con semántica real de UNIQUE(idempotency_key) sobre
+ * ranking_point_events, para probar la simetría award/revoke tal como la
+ * garantiza la constraint real en supabase/migration-ranking-idempotency-unique.sql.
+ */
+function buildRankingEventsAdmin() {
+  type EventRow = { id: string; idempotency_key: string } & Record<string, unknown>;
+  const rows: EventRow[] = [];
+  let nextId = 1;
+
+  return {
+    rows,
+    admin: {
+      from: (table: string) => {
+        if (table === "ranking_config") return makeTable([]);
+        if (table === "ranking_point_events") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: null, error: null }),
+              }),
+            }),
+            insert: async (event: Record<string, unknown>) => {
+              const key = event.idempotency_key as string;
+              if (rows.some((r) => r.idempotency_key === key)) {
+                return { data: null, error: { code: "23505", message: "duplicate" } };
+              }
+              rows.push({ id: `evt-${nextId++}`, ...event } as EventRow);
+              return { data: null, error: null };
+            },
+            delete: () => ({
+              eq: (col: string, val: unknown) => ({
+                select: async () => {
+                  const removed = rows.filter(
+                    (r) => (r as Record<string, unknown>)[col] === val
+                  );
+                  for (const r of removed) {
+                    const idx = rows.indexOf(r);
+                    if (idx !== -1) rows.splice(idx, 1);
+                  }
+                  return {
+                    data: removed.map((r) => ({ id: r.id })),
+                    error: null,
+                  };
+                },
+              }),
+            }),
+          };
+        }
+        throw new Error(`Unexpected table ${table}`);
+      },
+    },
+  };
+}
+
+describe("awardAchievement / revokeAchievement (simetría)", () => {
+  it("otorgar dos veces el mismo badge no duplica el evento (idempotencia)", async () => {
+    const { rows, admin } = buildRankingEventsAdmin();
+
+    const first = await awardAchievement({
+      usuarioId: "u1",
+      boxId: "box-a",
+      badgeKey: "first_wod",
+      admin: admin as never,
+    });
+    const second = await awardAchievement({
+      usuarioId: "u1",
+      boxId: "box-a",
+      badgeKey: "first_wod",
+      admin: admin as never,
+    });
+
+    expect(first.awarded).toBe(true);
+    expect(second.awarded).toBe(false);
+    expect(rows).toHaveLength(1);
+  });
+
+  it("revocar borra exactamente el evento otorgado, ni más ni menos", async () => {
+    const { rows, admin } = buildRankingEventsAdmin();
+
+    await awardAchievement({
+      usuarioId: "u1",
+      boxId: "box-a",
+      badgeKey: "first_wod",
+      admin: admin as never,
+    });
+    await awardAchievement({
+      usuarioId: "u2",
+      boxId: "box-a",
+      badgeKey: "first_wod",
+      admin: admin as never,
+    });
+    expect(rows).toHaveLength(2);
+
+    const result = await revokeAchievement({
+      usuarioId: "u1",
+      badgeKey: "first_wod",
+      admin: admin as never,
+    });
+
+    expect(result).toEqual({ revoked: true, eventsRemoved: 1 });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].usuario_id).toBe("u2");
+  });
+
+  it("revocar un badge nunca otorgado no falla y reporta 0 removidos", async () => {
+    const { rows, admin } = buildRankingEventsAdmin();
+
+    const result = await revokeAchievement({
+      usuarioId: "u1",
+      badgeKey: "never_awarded",
+      admin: admin as never,
+    });
+
+    expect(result).toEqual({ revoked: false, eventsRemoved: 0 });
+    expect(rows).toHaveLength(0);
   });
 });

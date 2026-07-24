@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimitOrNull } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import {
   assertFeatureEnabled,
@@ -13,6 +14,13 @@ import { reconcilePrAchievementsForMarca } from "@/lib/ranking/engine";
 
 /** Reconcilia puntos tras editar una marca existente (mismo id). */
 export async function POST(request: Request) {
+  const limited = rateLimitOrNull(
+    request,
+    "ranking:reconcile-pr-achievements",
+    30
+  );
+  if (limited) return limited;
+
   try {
     const supabase = await createClient();
     const {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimitOrNull } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -17,6 +18,9 @@ import {
 import type { AtletaPrMarca } from "@/types/database";
 
 export async function POST(request: Request) {
+  const limited = rateLimitOrNull(request, "ranking:revoke-pr-achievements", 30);
+  if (limited) return limited;
+
   try {
     const supabase = await createClient();
     const {

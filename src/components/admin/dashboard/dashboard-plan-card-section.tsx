@@ -1,12 +1,12 @@
-import { getBoxEntitlements } from "@/lib/entitlements/engine";
 import { toSubscriptionSummary } from "@/lib/queries/subscriptions";
 import { CurrentPlanCard } from "@/components/plans/current-plan-card";
+import type { BoxEntitlements } from "@/lib/entitlements/types";
 
-export async function DashboardPlanCardSection({
-  boxId,
+export function DashboardPlanCardSection({
+  entitlements,
   labels,
 }: {
-  boxId: string;
+  entitlements: BoxEntitlements;
   labels: {
     currentPlan: string;
     promotionalActive: string;
@@ -21,7 +21,6 @@ export async function DashboardPlanCardSection({
     daysLabel: string;
   };
 }) {
-  const entitlements = await getBoxEntitlements(boxId);
   const subscription = toSubscriptionSummary(entitlements);
 
   return (

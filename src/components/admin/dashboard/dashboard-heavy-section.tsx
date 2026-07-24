@@ -1,28 +1,27 @@
 import { getTranslations } from "next-intl/server";
 
 import { getAdminDashboardHeavyData } from "@/lib/queries/admin-dashboard";
-import { getBoxEntitlements } from "@/lib/entitlements/engine";
 import { canUseFeature } from "@/lib/entitlements/permissions";
 import { FeatureGate } from "@/components/plans/feature-gate";
 import { buildAttentionCases, DASHBOARD_ATTENTION_PREVIEW_LIMIT } from "@/lib/retention/attention-cases";
 import { DashboardRetentionCases } from "@/components/admin/dashboard/dashboard-attention-center";
 import { DashboardPerformanceSection } from "@/components/admin/dashboard/dashboard-performance-section";
 import { DashboardChartsSection } from "@/components/admin/dashboard/dashboard-charts-section";
+import type { BoxEntitlements } from "@/lib/entitlements/types";
 
 export async function DashboardHeavySection({
   locale,
-  boxId,
+  entitlements,
   boxName,
   today,
 }: {
   locale: string;
-  boxId: string;
+  entitlements: BoxEntitlements;
   boxName: string;
   today: string;
 }) {
-  const [heavy, entitlements, td, ts, tp] = await Promise.all([
+  const [heavy, td, ts, tp] = await Promise.all([
     getAdminDashboardHeavyData(undefined, locale),
-    getBoxEntitlements(boxId),
     getTranslations("adminDashboard"),
     getTranslations("stats"),
     getTranslations("progress"),

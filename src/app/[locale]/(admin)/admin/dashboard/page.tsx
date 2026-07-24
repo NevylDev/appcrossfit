@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { requireAdmin } from "@/lib/auth/get-profile";
 import { createClient } from "@/lib/supabase/server";
+import { getBoxEntitlements } from "@/lib/entitlements/engine";
 import { getAdminDashboardEssentialData } from "@/lib/queries/admin-dashboard";
 import { loadBoxSeguimientosSnapshot } from "@/lib/queries/seguimientos";
 import { buildAttentionCases, DASHBOARD_ATTENTION_PREVIEW_LIMIT } from "@/lib/retention/attention-cases";
@@ -28,7 +29,10 @@ export default async function AdminDashboardPage({
   const profile = await requireAdmin(locale);
   const td = await getTranslations("adminDashboard");
 
-  const data = await getAdminDashboardEssentialData(undefined);
+  const [data, entitlements] = await Promise.all([
+    getAdminDashboardEssentialData(undefined),
+    getBoxEntitlements(profile.box_id!),
+  ]);
 
   const membershipExpired = data.membershipAlerts.vencidas.length;
   const membershipExpiring = data.membershipAlerts.porVencer.length;
@@ -98,13 +102,17 @@ export default async function AdminDashboardPage({
 
       <Suspense fallback={<DashboardPlanCardSkeleton />}>
         <DashboardPlanCardSection
-          boxId={profile.box_id!}
+          entitlements={entitlements}
           labels={planCardLabels}
         />
       </Suspense>
 
       <Suspense fallback={null}>
-        <DashboardWeeklyReportSection boxId={profile.box_id!} locale={locale} />
+        <DashboardWeeklyReportSection
+          boxId={profile.box_id!}
+          entitlements={entitlements}
+          locale={locale}
+        />
       </Suspense>
 
       <DashboardTodayHero
@@ -209,7 +217,7 @@ export default async function AdminDashboardPage({
       <Suspense fallback={<DashboardHeavySkeleton />}>
         <DashboardHeavySection
           locale={locale}
-          boxId={profile.box_id!}
+          entitlements={entitlements}
           boxName={data.boxName}
           today={data.today}
         />

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimitOrNull } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import {
   assertFeatureEnabled,
@@ -8,6 +9,9 @@ import { EntitlementError } from "@/lib/entitlements/types";
 import { awardAttendance } from "@/lib/ranking/engine";
 
 export async function POST(request: Request) {
+  const limited = rateLimitOrNull(request, "ranking:award-attendance", 60);
+  if (limited) return limited;
+
   try {
     const supabase = await createClient();
     const {

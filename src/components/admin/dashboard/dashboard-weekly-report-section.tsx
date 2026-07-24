@@ -1,17 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import { getBoxConfig } from "@/lib/box/get-box-config";
-import { getBoxEntitlements } from "@/lib/entitlements/engine";
 import { canUseFeature } from "@/lib/entitlements/permissions";
 import { getCurrentWeekRange, getTodayInBox } from "@/lib/reporte-semanal/week-range";
 import { DashboardWeeklyReportCard } from "@/components/admin/dashboard/dashboard-weekly-report-card";
+import type { BoxEntitlements } from "@/lib/entitlements/types";
 
 export async function DashboardWeeklyReportSection({
   boxId,
+  entitlements,
 }: {
   boxId: string;
+  entitlements: BoxEntitlements;
   locale?: string;
 }) {
-  const entitlements = await getBoxEntitlements(boxId);
   if (!canUseFeature(entitlements, "resumen_semanal")) {
     return null;
   }
