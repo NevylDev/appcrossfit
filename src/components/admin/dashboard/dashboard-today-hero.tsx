@@ -92,9 +92,9 @@ export function DashboardTodayHero({
 
   return (
     <section className="space-y-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-400/90">
+      <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-400/90">
         {labels.title}
-      </p>
+      </h2>
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         <HeroMetric
           icon={CalendarDays}

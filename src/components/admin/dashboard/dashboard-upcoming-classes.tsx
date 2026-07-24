@@ -39,7 +39,7 @@ export function DashboardUpcomingClasses({
   if (classes.length === 0) {
     return (
       <section className="rounded-2xl bg-white/[0.02] p-5 space-y-4">
-        <p className="text-sm font-bold">{labels.title}</p>
+        <h2 className="text-sm font-bold">{labels.title}</h2>
         <div className="rounded-xl bg-black/20 px-4 py-6 text-center space-y-3">
           <p className="text-sm text-muted-foreground">{labels.empty}</p>
           <Link
@@ -57,7 +57,7 @@ export function DashboardUpcomingClasses({
   return (
     <section className="rounded-2xl bg-white/[0.02] p-4 sm:p-5 space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-bold">{labels.title}</p>
+        <h2 className="text-sm font-bold">{labels.title}</h2>
         <Link
           href="/admin/clases"
           className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-orange-400 hover:text-orange-300 transition-colors shrink-0"

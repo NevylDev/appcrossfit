@@ -25,9 +25,9 @@ export function DashboardChartsSection({
     <section className="rounded-2xl bg-white/[0.02] p-5 md:p-6 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-400/90">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-400/90">
             {labels.title}
-          </p>
+          </h2>
           <p className="text-sm text-muted-foreground mt-1">{labels.subtitle}</p>
         </div>
         <Link

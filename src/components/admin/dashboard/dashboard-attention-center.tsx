@@ -205,7 +205,7 @@ export function DashboardAttentionCenter({
     <section className="rounded-2xl bg-white/[0.02] border border-white/10 p-4 sm:p-5 space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-bold">{labels.title}</p>
+          <h2 className="text-sm font-bold">{labels.title}</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
             {labels.subtitle}
             {total > 0 ? (
@@ -415,9 +415,9 @@ export function DashboardRetentionCases({
     <section className="space-y-3">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {labels.title}
-          </p>
+          </h2>
           <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
             {total}
           </p>

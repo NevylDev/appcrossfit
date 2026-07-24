@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/lib/auth/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import { getBoxEntitlements } from "@/lib/entitlements/engine";
+import { canUseFeature } from "@/lib/entitlements/permissions";
 import { getAdminDashboardEssentialData } from "@/lib/queries/admin-dashboard";
 import { loadBoxSeguimientosSnapshot } from "@/lib/queries/seguimientos";
 import { buildAttentionCases, DASHBOARD_ATTENTION_PREVIEW_LIMIT } from "@/lib/retention/attention-cases";
@@ -17,6 +18,7 @@ import { DashboardHeavySkeleton } from "@/components/admin/dashboard/dashboard-h
 import { DashboardPlanCardSection } from "@/components/admin/dashboard/dashboard-plan-card-section";
 import { DashboardPlanCardSkeleton } from "@/components/admin/dashboard/dashboard-plan-card-skeleton";
 import { DashboardWeeklyReportSection } from "@/components/admin/dashboard/dashboard-weekly-report-section";
+import { DashboardWeeklyReportSkeleton } from "@/components/admin/dashboard/dashboard-weekly-report-skeleton";
 
 export const dynamic = "force-dynamic";
 
@@ -107,7 +109,13 @@ export default async function AdminDashboardPage({
         />
       </Suspense>
 
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          canUseFeature(entitlements, "resumen_semanal") ? (
+            <DashboardWeeklyReportSkeleton />
+          ) : null
+        }
+      >
         <DashboardWeeklyReportSection
           boxId={profile.box_id!}
           entitlements={entitlements}
@@ -182,9 +190,9 @@ export default async function AdminDashboardPage({
       />
 
       <section className="space-y-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {td("quickActions.title")}
-        </p>
+        </h2>
         <DashboardQuickActions
           labels={{
             newClass: td("quickActions.newClass"),

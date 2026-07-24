@@ -42,6 +42,14 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
+  /* Mismo tratamiento de foco que ya usa src/components/ui/button.tsx
+     (focus-visible:ring-2 ring-ring), extendido a links/tarjetas clicables
+     que no pasan por ese componente compartido — navegación por teclado
+     consistente en toda la app, mismo token de color, sin diseño nuevo. */
+  a:focus-visible,
+  [role="button"]:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background rounded-lg;
+  }
 }
 
 @layer utilities {

@@ -79,21 +79,25 @@ export function AdminSidebar({
         </div>
       </div>
       <nav className="flex-1 p-4 space-y-1">
-        {visibleLinks.map(({ href, icon: Icon, key }) => (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              pathname.startsWith(href)
-                ? "bg-primary/15 text-primary"
-                : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-            )}
-          >
-            <Icon className="h-4 w-4" />
-            {t(key)}
-          </Link>
-        ))}
+        {visibleLinks.map(({ href, icon: Icon, key }) => {
+          const isActive = pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition-colors",
+                isActive
+                  ? "border-primary bg-primary/15 text-primary"
+                  : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-foreground"
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {t(key)}
+            </Link>
+          );
+        })}
         {showAthronLink && (
           <Link
             href="/admin-athron/dashboard"
