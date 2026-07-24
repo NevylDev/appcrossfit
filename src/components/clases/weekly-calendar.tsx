@@ -676,7 +676,9 @@ export function WeeklyCalendar({
                 }}
                 className={cn(
                   "relative flex shrink-0 flex-col items-center rounded-xl px-2.5 text-xs font-semibold transition-all",
-                  socioCompact ? "min-w-[50px] py-2" : "min-w-[56px] py-2.5 rounded-2xl",
+                  socioCompact
+                    ? "min-w-[50px] min-h-11 justify-center py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    : "min-w-[56px] py-2.5 rounded-2xl",
                   isSelected
                     ? "brand-gradient text-white glow-primary"
                     : "bg-secondary/60 text-muted-foreground",

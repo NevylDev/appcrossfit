@@ -37,11 +37,11 @@ export function AthleteExpandableSection({
       <button
         type="button"
         onClick={toggle}
-        className="flex w-full min-h-11 items-center justify-between gap-3 px-4 py-4 text-left hover:bg-white/[0.02] transition-colors"
+        className="flex w-full min-h-11 items-center justify-between gap-3 px-4 py-4 text-left hover:bg-white/[0.02] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-expanded={open}
       >
         <div className="min-w-0">
-          <p className="text-sm font-bold text-foreground">{title}</p>
+          <h2 className="text-sm font-bold text-foreground">{title}</h2>
           {subtitle && (
             <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
           )}

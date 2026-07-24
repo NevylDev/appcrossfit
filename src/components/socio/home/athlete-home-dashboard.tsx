@@ -129,6 +129,8 @@ export function AthleteHomeDashboard({
             />
           ) : null}
 
+          {constancy}
+
           <div id="horario" className="scroll-mt-24">
             <AthleteExpandableSection
               title={t("sections.bookingTitle")}
@@ -156,8 +158,6 @@ export function AthleteHomeDashboard({
               />
             </AthleteExpandableSection>
           </div>
-
-          {constancy}
 
           {history}
         </div>

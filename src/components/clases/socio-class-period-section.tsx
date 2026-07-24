@@ -22,14 +22,14 @@ export function SocioClassPeriodSection({
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left hover:bg-white/[0.02] transition-colors md:px-4 md:py-3.5"
+        className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left hover:bg-white/[0.02] transition-colors md:px-4 md:py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-expanded={open}
       >
         <div className="min-w-0">
-          <p className="text-sm font-bold text-foreground">
+          <h3 className="text-sm font-bold text-foreground">
             {title}
             <span className="font-normal text-muted-foreground"> · {subtitle}</span>
-          </p>
+          </h3>
         </div>
         <ChevronDown
           className={cn(
