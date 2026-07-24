@@ -10,6 +10,10 @@ import {
   assertPrRankingAccess,
   RankingAccessError,
 } from "@/lib/ranking/assert-pr-ranking-access";
+import {
+  assertSkillAchievementEligibility,
+  SkillAchievementEligibilityError,
+} from "@/lib/ranking/assert-skill-achievement-eligibility";
 import { awardAchievement } from "@/lib/ranking/engine";
 
 export async function POST(request: Request) {
@@ -64,6 +68,20 @@ export async function POST(request: Request) {
       });
     } catch (e) {
       if (e instanceof RankingAccessError) {
+        return NextResponse.json({ error: e.message }, { status: e.status });
+      }
+      throw e;
+    }
+
+    try {
+      await assertSkillAchievementEligibility({
+        supabase,
+        usuarioId: body.usuarioId,
+        badgeKey: body.badgeKey,
+        action: "award",
+      });
+    } catch (e) {
+      if (e instanceof SkillAchievementEligibilityError) {
         return NextResponse.json({ error: e.message }, { status: e.status });
       }
       throw e;
