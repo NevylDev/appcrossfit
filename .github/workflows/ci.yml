@@ -36,14 +36,9 @@ jobs:
   check-box-isolation:
     needs: lint-and-build
     if: >-
-      (
-        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-        (github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository)
-      ) &&
-      secrets.SUPABASE_ISOLATION_TEST_URL != '' &&
-      secrets.SUPABASE_ISOLATION_TEST_ANON_KEY != '' &&
-      secrets.SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY != ''
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +53,11 @@ jobs:
         run: npm ci
 
       - name: Write .env.local for check-isolation (BD de prueba, no producción)
+        id: write-env
+        if: >-
+          secrets.SUPABASE_ISOLATION_TEST_URL != '' &&
+          secrets.SUPABASE_ISOLATION_TEST_ANON_KEY != '' &&
+          secrets.SUPABASE_ISOLATION_TEST_SERVICE_ROLE_KEY != ''
         run: |
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.SUPABASE_ISOLATION_TEST_URL }}"
@@ -66,4 +66,10 @@ jobs:
           } > .env.local
 
       - name: Run box isolation check
+        if: steps.write-env.outcome == 'success'
         run: npm run check-isolation
+
+      - name: Box isolation check skipped
+        if: steps.write-env.outcome == 'skipped'
+        run: |
+          echo "Box isolation check skipped: required Supabase isolation secrets are not configured."
