@@ -26,6 +26,31 @@ const mockGetUserById = vi.fn(async (userId: string) => ({
   data: { user: { last_sign_in_at: `2026-01-01T00:00:00Z:${userId}` } },
 }));
 
+// listUsers: una sola página con un last_sign_in_at determinístico por user id.
+const authUsersById = new Map<string, string>([
+  ["user-a1", "2026-01-10T00:00:00Z"],
+  ["user-a2", "2026-01-05T00:00:00Z"],
+  ...Array.from({ length: 500 }, (_, i) => [
+    `user-b${i}`,
+    `2026-01-0${(i % 9) + 1}T00:00:00Z`,
+  ] as const),
+]);
+
+const mockListUsers = vi.fn(async ({ page, perPage }: { page: number; perPage: number }): Promise<{
+  data: { users: { id: string; last_sign_in_at: string }[] };
+  error: { message: string } | null;
+}> => {
+  const allUsers = Array.from(authUsersById.entries()).map(([id, last_sign_in_at]) => ({
+    id,
+    last_sign_in_at,
+  }));
+  const start = (page - 1) * perPage;
+  return {
+    data: { users: allUsers.slice(start, start + perPage) },
+    error: null,
+  };
+});
+
 const mockGetSubscriptionSummariesForBoxes = vi.fn(
   async (boxIds: string[]) => new Map(boxIds.map((id) => [id, undefined]))
 );
@@ -73,7 +98,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       if (table === "reservas") return makeTable(reservas);
       throw new Error(`Unexpected table ${table}`);
     },
-    auth: { admin: { getUserById: mockGetUserById } },
+    auth: { admin: { getUserById: mockGetUserById, listUsers: mockListUsers } },
   }),
 }));
 
@@ -120,5 +145,104 @@ describe("getBoxWithStats (regresión hallazgo #3)", () => {
     const { getBoxWithStats } = await import("./athron-admin");
     const result = await getBoxWithStats("box-inexistente");
     expect(result).toBeNull();
+  });
+});
+
+describe("getAllBoxesWithStats (fix N+1 de Auth Admin API)", () => {
+  beforeEach(() => {
+    mockGetUserById.mockClear();
+    mockListUsers.mockClear();
+    mockGetSubscriptionSummariesForBoxes.mockClear();
+  });
+
+  it("nunca llama a getUserById (elimina el N+1 secuencial)", async () => {
+    const { getAllBoxesWithStats } = await import("./athron-admin");
+    await getAllBoxesWithStats();
+
+    expect(mockGetUserById).not.toHaveBeenCalled();
+  });
+
+  it("resuelve el último acceso de cada box con un único barrido de listUsers, sin importar el número de boxes/usuarios", async () => {
+    const { getAllBoxesWithStats } = await import("./athron-admin");
+    await getAllBoxesWithStats();
+
+    // 502 usuarios en total (2 + 500), muy por debajo de un solo perPage de
+    // listUsers: una sola llamada paginada alcanza, en vez de 2 boxes * hasta
+    // 50 getUserById secuenciales cada uno.
+    expect(mockListUsers).toHaveBeenCalledTimes(1);
+  });
+
+  it("calcula lastAccess correctamente por box a partir de listUsers", async () => {
+    const { getAllBoxesWithStats } = await import("./athron-admin");
+    const result = await getAllBoxesWithStats();
+
+    const boxA = result.find((b) => b.id === "box-a");
+    const boxB = result.find((b) => b.id === "box-b");
+
+    // box-a: user-a1 (2026-01-10) es más reciente que user-a2 (2026-01-05).
+    expect(boxA?.lastAccess).toBe("2026-01-10T00:00:00Z");
+    // box-b: algún user-b* con el día más alto generado (2026-01-09).
+    expect(boxB?.lastAccess).toBe("2026-01-09T00:00:00Z");
+  });
+
+  it("mantiene los conteos por box sin cambios (mismo comportamiento funcional)", async () => {
+    const { getAllBoxesWithStats } = await import("./athron-admin");
+    const result = await getAllBoxesWithStats();
+
+    const boxA = result.find((b) => b.id === "box-a");
+    const boxB = result.find((b) => b.id === "box-b");
+
+    expect(boxA).toMatchObject({
+      memberCount: 2,
+      athleteCount: 1,
+      coachCount: 1,
+      classCount: 1,
+      reservationCount: 2,
+    });
+    expect(boxB).toMatchObject({
+      memberCount: 500,
+      athleteCount: 500,
+      coachCount: 0,
+      classCount: 50,
+      reservationCount: 500,
+    });
+  });
+
+  it("sigue paginando listUsers cuando hay más de una página de usuarios de Auth", async () => {
+    // Fixture dedicado: 1000 usuarios en la página 1 (fuerza una página 2),
+    // independiente del resto de los tests de este archivo.
+    const bigPage = Array.from({ length: 1000 }, (_, i) => ({
+      id: `big-${i}`,
+      last_sign_in_at: "2026-02-01T00:00:00Z",
+    }));
+    mockListUsers.mockImplementationOnce(async () => ({
+      data: { users: bigPage },
+      error: null,
+    }));
+    mockListUsers.mockImplementationOnce(async () => ({
+      data: { users: [] },
+      error: null,
+    }));
+
+    const { getAllBoxesWithStats } = await import("./athron-admin");
+    await getAllBoxesWithStats();
+
+    expect(mockListUsers).toHaveBeenCalledTimes(2);
+  });
+
+  it("no falla el listado completo si listUsers devuelve un error (best-effort, igual que antes)", async () => {
+    mockListUsers.mockImplementationOnce(async () => ({
+      data: { users: [] },
+      error: { message: "Auth API unavailable" },
+    }));
+
+    const { getAllBoxesWithStats } = await import("./athron-admin");
+    const result = await getAllBoxesWithStats();
+
+    // El listado de boxes y sus conteos se resuelven igual; solo lastAccess
+    // queda sin datos, exactamente como cuando getUserById fallaba antes.
+    expect(result).toHaveLength(2);
+    expect(result.find((b) => b.id === "box-a")?.memberCount).toBe(2);
+    expect(result.every((b) => b.lastAccess === null)).toBe(true);
   });
 });

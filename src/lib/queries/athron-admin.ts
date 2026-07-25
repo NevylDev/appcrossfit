@@ -3,6 +3,37 @@ import type { BoxSubscriptionSummary } from "@/lib/queries/subscriptions";
 import { getSubscriptionSummariesForBoxes } from "@/lib/queries/subscriptions";
 import type { Box, BoxStatus } from "@/types/database";
 
+type AdminClient = ReturnType<typeof createAdminClient>;
+
+/**
+ * Un solo barrido paginado de Auth en vez de un getUserById por usuario:
+ * evita hasta B*50 llamadas HTTP secuenciales a la Auth Admin API en
+ * getAllBoxesWithStats (una por usuario de cada box, ver historial de este
+ * archivo antes de este cambio).
+ *
+ * Best-effort, igual que el código anterior (que nunca revisaba el `error`
+ * de getUserById y seguía sin ese dato): si listUsers falla, se corta el
+ * barrido y se devuelve lo acumulado hasta ese momento en vez de propagar la
+ * excepción — un fallo de Auth no debe tumbar el listado completo de boxes.
+ */
+async function buildLastSignInByUserId(
+  admin: AdminClient
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  let page = 1;
+  const perPage = 1000;
+  while (true) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
+    if (error) break;
+    for (const u of data.users) {
+      if (u.last_sign_in_at) map.set(u.id, u.last_sign_in_at);
+    }
+    if (data.users.length < perPage) break;
+    page++;
+  }
+  return map;
+}
+
 export interface BoxWithStats extends Box {
   athleteCount: number;
   coachCount: number;
@@ -70,13 +101,13 @@ export async function getAllBoxesWithStats(): Promise<BoxWithStats[]> {
   }
   const reservationCounts = countByBox(reservationCountItems);
 
+  const lastSignInByUserId = await buildLastSignInByUserId(admin);
   const lastAccessByBox = new Map<string, string>();
   for (const box of boxes) {
     const userIds = userIdsByBox.get(box.id) ?? [];
     let latest: string | null = null;
     for (const userId of userIds.slice(0, 50)) {
-      const { data: authData } = await admin.auth.admin.getUserById(userId);
-      const at = authData.user?.last_sign_in_at;
+      const at = lastSignInByUserId.get(userId) ?? null;
       if (at && (!latest || at > latest)) latest = at;
     }
     if (latest) lastAccessByBox.set(box.id, latest);
