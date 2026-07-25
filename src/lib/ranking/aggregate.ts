@@ -14,9 +14,12 @@ import {
 } from "./month";
 import type {
   AthleticLevel,
+  AtletaPerfilDeportivo,
   Profile,
   RankingPointEvent,
 } from "@/types/database";
+
+type PerfilNivel = Pick<AtletaPerfilDeportivo, "usuario_id" | "nivel_deportivo">;
 
 export type LeaderboardRow = {
   usuario_id: string;
@@ -127,6 +130,14 @@ export async function getAthronRankingForBox(params: {
   boxSlug: string;
   monthKey?: string;
   category?: AthleticLevel;
+  /**
+   * Evitan volver a consultar ranking_point_events/atleta_perfil_deportivo
+   * cuando el caller (getUserAthronSummary) ya las tiene cargadas para el
+   * mismo box_id+month_key. Si no se pasan, el comportamiento es idéntico
+   * al de siempre (fetch propio) — no afecta a los demás callers.
+   */
+  preloadedEvents?: RankingPointEvent[];
+  preloadedPerfiles?: PerfilNivel[];
 }): Promise<AthronRankingData | null> {
   const admin = createAdminClient();
   const { data: box } = await admin
@@ -145,14 +156,17 @@ export async function getAthronRankingForBox(params: {
   const category = params.category ?? "intermediate";
   const config = await getRankingConfig(box.id, admin);
 
-  const { data: events } = await admin
-    .from("ranking_point_events")
-    .select("*")
-    .eq("box_id", box.id)
-    .eq("month_key", month_key)
-    .order("fecha", { ascending: true });
+  const allEvents = params.preloadedEvents
+    ? params.preloadedEvents
+    : ((
+        await admin
+          .from("ranking_point_events")
+          .select("*")
+          .eq("box_id", box.id)
+          .eq("month_key", month_key)
+          .order("fecha", { ascending: true })
+      ).data as RankingPointEvent[] | null) ?? [];
 
-  const allEvents = (events ?? []) as RankingPointEvent[];
   const userIds = Array.from(new Set(allEvents.map((e) => e.usuario_id)));
 
   const [{ data: profiles }, { data: perfiles }, { data: asistioReservas }] =
@@ -163,12 +177,14 @@ export async function getAthronRankingForBox(params: {
             .select("id, nombre_completo, foto_url")
             .in("id", userIds)
         : Promise.resolve({ data: [] as Profile[] }),
-      userIds.length
-        ? admin
-            .from("atleta_perfil_deportivo")
-            .select("usuario_id, nivel_deportivo")
-            .in("usuario_id", userIds)
-        : Promise.resolve({ data: [] }),
+      params.preloadedPerfiles
+        ? Promise.resolve({ data: params.preloadedPerfiles })
+        : userIds.length
+          ? admin
+              .from("atleta_perfil_deportivo")
+              .select("usuario_id, nivel_deportivo")
+              .in("usuario_id", userIds)
+          : Promise.resolve({ data: [] }),
       admin
         .from("reservas")
         .select(
@@ -484,10 +500,20 @@ export async function getUserAthronSummary(params: {
   let leaderboard_size: number | null = null;
 
   if (category) {
+    const userIds = Array.from(new Set(allEvents.map((e) => e.usuario_id)));
+    const { data: perfilesBoxWide } = userIds.length
+      ? await admin
+          .from("atleta_perfil_deportivo")
+          .select("usuario_id, nivel_deportivo")
+          .in("usuario_id", userIds)
+      : { data: [] as PerfilNivel[] };
+
     const data = await getAthronRankingForBox({
       boxSlug: params.boxSlug,
       monthKey: month_key,
       category,
+      preloadedEvents: allEvents,
+      preloadedPerfiles: perfilesBoxWide ?? [],
     });
     if (data) {
       leaderboard_size = data.leaderboard.length;
@@ -501,15 +527,8 @@ export async function getUserAthronSummary(params: {
         next_rank = row.rank - 1;
       }
 
-      const userIds = Array.from(new Set(allEvents.map((e) => e.usuario_id)));
-      const { data: perfiles } = userIds.length
-        ? await admin
-            .from("atleta_perfil_deportivo")
-            .select("usuario_id, nivel_deportivo")
-            .in("usuario_id", userIds)
-        : { data: [] };
       const levelMap = new Map(
-        (perfiles ?? []).map((p) => [p.usuario_id, p.nivel_deportivo])
+        (perfilesBoxWide ?? []).map((p) => [p.usuario_id, p.nivel_deportivo])
       );
       const weekAgo = addDays(today, -7);
       week_rank_delta = computeRankDeltaBetween(
