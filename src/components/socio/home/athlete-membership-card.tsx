@@ -22,6 +22,7 @@ function cardTone(
   estado: Membresia["estado"] | null
 ): "success" | "warning" | "danger" | "muted" {
   if (profile.estado_cuenta === "pendiente_pago") return "warning";
+  if (profile.estado_cuenta === "inactivo") return "danger";
   if (!membership) return "muted";
   if (estado === "vencida") return "danger";
   const days = daysUntilDateOnly(membership.fecha_fin, today);

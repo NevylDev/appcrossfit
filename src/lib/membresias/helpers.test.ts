@@ -61,6 +61,15 @@ describe("canReserve", () => {
     ).toEqual({ ok: false, reason: "pending" });
   });
 
+  it("rejects blocked (inactivo) account even with vigente membership", () => {
+    expect(
+      canReserve(
+        { estado_cuenta: "inactivo" },
+        { estado: "vigente", fecha_fin: "2099-12-31" }
+      )
+    ).toEqual({ ok: false, reason: "blocked" });
+  });
+
   it("rejects expired membership by fecha_fin", () => {
     expect(
       canReserve(activeProfile, {

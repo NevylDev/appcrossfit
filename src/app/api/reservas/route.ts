@@ -122,9 +122,11 @@ export async function POST(request: NextRequest) {
         error:
           check.reason === "pending"
             ? "MEMBRESIA_PENDIENTE_PAGO"
-            : check.reason === "expired"
-              ? "MEMBRESIA_VENCIDA"
-              : "MEMBRESIA_INEXISTENTE",
+            : check.reason === "blocked"
+              ? "MEMBRESIA_BLOQUEADA"
+              : check.reason === "expired"
+                ? "MEMBRESIA_VENCIDA"
+                : "MEMBRESIA_INEXISTENTE",
       },
       { status: 403 }
     );

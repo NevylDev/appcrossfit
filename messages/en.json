@@ -265,6 +265,7 @@
     "expires": "Expires on",
     "expired": "Your membership expired on {date}. Contact the gym to renew.",
     "pending": "Your account is pending payment. Contact the gym to activate your plan.",
+    "blocked": "Contact the admin to restore your access.",
     "noMembership": "No active membership",
     "history": "History",
     "status": {
@@ -291,6 +292,7 @@
     "invalidDate": "Invalid expiry date",
     "pendingTitle": "Account pending",
     "expiredTitle": "Membership expired",
+    "blockedTitle": "Access blocked",
     "daysRemaining": "{days, plural, =0 {Expires today} =1 {1 day left} other {# days left}}"
   },
   "socio": {
@@ -527,6 +529,9 @@
     "cancelTooLate": "Cannot cancel within {hours}h of class",
     "bookClosed": "Booking closed",
     "bookTooLate": "Bookings close {minutes} min before class starts",
+    "bookBlocked": "Contact the admin to restore your access.",
+    "bookExpired": "Your membership has expired. Contact the gym to renew.",
+    "bookPending": "Your account is pending payment. Contact the gym to activate your plan.",
     "reservationLimit": "You can only have {max} active bookings. Cancel one or wait until a class ends.",
     "reservationLimitShort": "Limit reached",
     "reservationLimitHint": "{count}/{max} active bookings · a slot opens when a class ends",

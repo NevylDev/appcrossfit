@@ -59,9 +59,15 @@ export function canReserve(
   profile: Pick<Profile, "estado_cuenta">,
   membership: Pick<Membresia, "estado" | "fecha_fin"> | null,
   timeZone?: string
-): { ok: boolean; reason?: "pending" | "expired" | "none" } {
+): {
+  ok: boolean;
+  reason?: "pending" | "blocked" | "expired" | "none";
+} {
   if (profile.estado_cuenta === "pendiente_pago") {
     return { ok: false, reason: "pending" };
+  }
+  if (profile.estado_cuenta === "inactivo") {
+    return { ok: false, reason: "blocked" };
   }
   if (!membership) {
     return { ok: false, reason: "none" };

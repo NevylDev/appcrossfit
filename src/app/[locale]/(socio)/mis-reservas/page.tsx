@@ -59,17 +59,20 @@ export default async function MisReservasPage({
 
   const reserveCheck = canReserve(profile, membership, boxConfig.timezone);
   const showBanner =
-    profile.estado_cuenta === "pendiente_pago" ||
+    reserveCheck.reason === "pending" ||
+    reserveCheck.reason === "blocked" ||
     reserveCheck.reason === "expired";
 
   const firstName = profile.nombre_completo.split(" ")[0];
 
   const bannerType =
-    profile.estado_cuenta === "pendiente_pago"
+    reserveCheck.reason === "pending"
       ? ("pending" as const)
-      : reserveCheck.reason === "expired"
-        ? ("expired" as const)
-        : null;
+      : reserveCheck.reason === "blocked"
+        ? ("blocked" as const)
+        : reserveCheck.reason === "expired"
+          ? ("expired" as const)
+          : null;
 
   const attended = historyItems.filter((r) => r.estado === "asistio").length;
   const noShow = historyItems.filter((r) => r.estado === "no_asistio").length;

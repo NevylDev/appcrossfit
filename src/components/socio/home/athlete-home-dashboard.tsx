@@ -46,7 +46,7 @@ export function AthleteHomeDashboard({
   locale: string;
   gymTimezone: string;
   showBanner: boolean;
-  bannerType: "pending" | "expired" | null;
+  bannerType: "pending" | "expired" | "blocked" | null;
   membershipExpiry?: string;
   entitlements: BoxEntitlements;
   canBook: boolean;

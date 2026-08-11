@@ -265,6 +265,7 @@
     "expires": "Vence el",
     "expired": "Tu mensualidad venció el {date}. Contacta al gym para renovar.",
     "pending": "Tu cuenta está pendiente de pago. Contacta al gym para activar tu plan.",
+    "blocked": "Contacta al admin para restablecer tu acceso.",
     "noMembership": "Sin membresía activa",
     "history": "Historial",
     "status": {
@@ -291,6 +292,7 @@
     "invalidDate": "La fecha de vencimiento no es válida",
     "pendingTitle": "Cuenta pendiente",
     "expiredTitle": "Membresía vencida",
+    "blockedTitle": "Acceso bloqueado",
     "daysRemaining": "{days, plural, =0 {Vence hoy} =1 {Queda 1 día} other {Quedan # días}}"
   },
   "socio": {
@@ -526,6 +528,9 @@
     "cancelTooLate": "No puedes cancelar a menos de {hours}h antes",
     "bookClosed": "Reserva cerrada",
     "bookTooLate": "Las reservas cierran {minutes} min antes del inicio",
+    "bookBlocked": "Contacta al admin para restablecer tu acceso.",
+    "bookExpired": "Tu membresía está vencida. Contacta al gym para renovar.",
+    "bookPending": "Tu cuenta está pendiente de pago. Contacta al gym para activar tu plan.",
     "reservationLimit": "Solo puedes tener {max} reservas activas. Cancela una o espera a que termine una clase.",
     "reservationLimitShort": "Límite alcanzado",
     "reservationLimitHint": "{count}/{max} reservas activas · se libera un cupo cuando termina una clase",

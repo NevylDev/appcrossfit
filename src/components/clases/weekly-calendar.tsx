@@ -339,6 +339,16 @@ export function WeeklyCalendar({
         setBookError(t("classEnded"));
       } else if (msg.includes("llena") || msg.includes("cupo")) {
         setBookError(t("full"));
+      } else if (msg.includes("RESERVA_CERRADA")) {
+        setBookError(
+          t("bookTooLate", { minutes: APP_CONFIG.RESERVA_CIERRE_MINUTOS })
+        );
+      } else if (msg.includes("MEMBRESIA_BLOQUEADA")) {
+        setBookError(t("bookBlocked"));
+      } else if (msg.includes("MEMBRESIA_VENCIDA")) {
+        setBookError(t("bookExpired"));
+      } else if (msg.includes("MEMBRESIA_PENDIENTE_PAGO")) {
+        setBookError(t("bookPending"));
       } else if (msg.includes(RESERVA_LIMITE_MAX_CODE)) {
         setBookError(
           t("reservationLimit", { max: APP_CONFIG.MAX_SOCIO_FUTURE_RESERVAS })

@@ -53,16 +53,17 @@ export default async function MiMembresiaPage({
         subtitle={ts("membershipSubtitle")}
       />
 
-      {profile.estado_cuenta === "pendiente_pago" && (
+      {profile.estado_cuenta === "inactivo" ? (
+        <MembershipBanner type="blocked" locale={locale} />
+      ) : profile.estado_cuenta === "pendiente_pago" ? (
         <MembershipBanner type="pending" locale={locale} />
-      )}
-      {currentEstado === "vencida" && current && (
+      ) : currentEstado === "vencida" && current ? (
         <MembershipBanner
           type="expired"
           expiryDate={current.fecha_fin}
           locale={locale}
         />
-      )}
+      ) : null}
 
       <div className="rounded-2xl brand-gradient p-5 text-white shadow-lg glow-primary">
         <div className="flex items-start justify-between gap-3">
