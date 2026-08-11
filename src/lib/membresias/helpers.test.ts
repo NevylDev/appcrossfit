@@ -29,6 +29,18 @@ describe("syncMembresiaEstadoLocal", () => {
   it("marks vigente when fecha_fin is in the future", () => {
     expect(syncMembresiaEstadoLocal("2099-12-31", "vigente")).toBe("vigente");
   });
+
+  it("treats stale DB vigente as vencida after fecha_fin (Aug 1 vs Aug 11)", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-08-11T17:00:00.000Z"));
+    try {
+      expect(
+        syncMembresiaEstadoLocal("2026-08-01", "vigente", "America/Mexico_City")
+      ).toBe("vencida");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("isMembresiaVencida", () => {

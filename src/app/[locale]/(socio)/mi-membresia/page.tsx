@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/auth/get-profile";
 import { getBoxConfig } from "@/lib/box/config";
 import { daysUntilDateOnly, todayInTimezone } from "@/lib/dates/date-only";
+import { syncMembresiaEstadoLocal } from "@/lib/membresias/helpers";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { MembershipBanner } from "@/components/membresias/membership-banner";
@@ -36,9 +37,13 @@ export default async function MiMembresiaPage({
     .order("fecha_fin", { ascending: false });
 
   const current = (membresias as MembresiaWithPlan[] | null)?.[0];
+  const tz = boxConfig.timezone;
+  const currentEstado = current
+    ? syncMembresiaEstadoLocal(current.fecha_fin, current.estado, tz)
+    : null;
   const daysLeft =
-    current?.estado === "vigente"
-      ? daysUntilDateOnly(current.fecha_fin, today)
+    currentEstado === "vigente"
+      ? daysUntilDateOnly(current!.fecha_fin, today)
       : null;
 
   return (
@@ -51,7 +56,7 @@ export default async function MiMembresiaPage({
       {profile.estado_cuenta === "pendiente_pago" && (
         <MembershipBanner type="pending" locale={locale} />
       )}
-      {current?.estado === "vencida" && (
+      {currentEstado === "vencida" && current && (
         <MembershipBanner
           type="expired"
           expiryDate={current.fecha_fin}
@@ -81,12 +86,12 @@ export default async function MiMembresiaPage({
               </p>
             )}
           </div>
-          {current && (
+          {current && currentEstado && (
             <Badge
-              variant={current.estado === "vigente" ? "success" : "destructive"}
+              variant={currentEstado === "vigente" ? "success" : "destructive"}
               className="bg-white/20 text-white border-0 shrink-0"
             >
-              {tm(current.estado)}
+              {tm(currentEstado)}
             </Badge>
           )}
         </div>
@@ -102,7 +107,9 @@ export default async function MiMembresiaPage({
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
             {t("history")}
           </h2>
-          {(membresias as MembresiaWithPlan[]).map((m) => (
+          {(membresias as MembresiaWithPlan[]).map((m) => {
+            const estado = syncMembresiaEstadoLocal(m.fecha_fin, m.estado, tz);
+            return (
             <div
               key={m.id}
               className="rounded-2xl border border-white/10 bg-card/50 p-4 space-y-2"
@@ -114,15 +121,15 @@ export default async function MiMembresiaPage({
                 </div>
                 <Badge
                   variant={
-                    m.estado === "vigente"
+                    estado === "vigente"
                       ? "success"
-                      : m.estado === "vencida"
+                      : estado === "vencida"
                         ? "destructive"
                         : "secondary"
                   }
                   className="shrink-0"
                 >
-                  {tm(m.estado)}
+                  {tm(estado)}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground pl-6">
@@ -130,7 +137,8 @@ export default async function MiMembresiaPage({
                 {formatDate(m.fecha_fin, locale)}
               </p>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

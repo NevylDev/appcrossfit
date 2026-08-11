@@ -1,19 +1,29 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { Badge } from "@/components/ui/badge";
-import { daysUntilDateOnly } from "@/lib/dates/date-only";
+import { daysUntilDateOnly, isDateBeforeToday } from "@/lib/dates/date-only";
 import { formatDate, cn } from "@/lib/utils";
 import type { MembresiaWithPlan } from "@/lib/queries/memberships";
-import type { Profile } from "@/types/database";
+import type { Membresia, Profile } from "@/types/database";
+
+/** UI status from fecha_fin — DB `estado` can stay stale as "vigente". */
+function displayEstado(
+  membership: Pick<Membresia, "estado" | "fecha_fin">,
+  today: string
+): Membresia["estado"] {
+  if (membership.estado === "cancelada") return "cancelada";
+  return isDateBeforeToday(membership.fecha_fin, today) ? "vencida" : "vigente";
+}
 
 function cardTone(
   profile: Profile,
   membership: MembresiaWithPlan | null,
-  today: string
+  today: string,
+  estado: Membresia["estado"] | null
 ): "success" | "warning" | "danger" | "muted" {
   if (profile.estado_cuenta === "pendiente_pago") return "warning";
   if (!membership) return "muted";
-  if (membership.estado === "vencida") return "danger";
+  if (estado === "vencida") return "danger";
   const days = daysUntilDateOnly(membership.fecha_fin, today);
   if (days <= 7) return "warning";
   return "success";
@@ -32,10 +42,11 @@ export async function AthleteMembershipCard({
 }) {
   const t = await getTranslations("socioHome.membership");
   const tm = await getTranslations("membership.status");
-  const tone = cardTone(profile, membership, today);
+  const estado = membership ? displayEstado(membership, today) : null;
+  const tone = cardTone(profile, membership, today, estado);
   const daysLeft =
-    membership?.estado === "vigente"
-      ? daysUntilDateOnly(membership.fecha_fin, today)
+    estado === "vigente"
+      ? daysUntilDateOnly(membership!.fecha_fin, today)
       : null;
 
   const planName = membership?.plan?.nombre ?? t("none");
@@ -44,7 +55,7 @@ export async function AthleteMembershipCard({
   const badgeVariant =
     !membership && isPendingPayment
       ? ("warning" as const)
-      : membership?.estado === "vigente"
+      : estado === "vigente"
         ? tone === "warning"
           ? ("warning" as const)
           : ("success" as const)
@@ -55,8 +66,8 @@ export async function AthleteMembershipCard({
   const badgeLabel =
     !membership && isPendingPayment
       ? t("pendingPayment")
-      : membership
-        ? tm(membership.estado)
+      : estado
+        ? tm(estado)
         : null;
 
   return (

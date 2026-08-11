@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/get-profile";
 import { getBoxConfig } from "@/lib/box/config";
 import { getMembresiaActual } from "@/lib/queries/memberships";
+import { syncMembresiaEstadoLocal } from "@/lib/membresias/helpers";
 import { getAtletaAttendanceStats } from "@/lib/queries/progreso-attendance";
 import { getAtletaProgreso } from "@/lib/queries/progreso";
 import { getUserAthronSummary } from "@/lib/ranking/aggregate";
@@ -46,8 +47,15 @@ export default async function PerfilPage({
 
   const tMem = await getTranslations("socioHome.membership");
   const tm = await getTranslations("membership.status");
+  const membershipEstado = membership
+    ? syncMembresiaEstadoLocal(
+        membership.fecha_fin,
+        membership.estado,
+        boxConfig.timezone
+      )
+    : null;
   const membershipLabel = membership
-    ? `${membership.plan?.nombre ?? tMem("none")} · ${tm(membership.estado)}`
+    ? `${membership.plan?.nombre ?? tMem("none")} · ${tm(membershipEstado!)}`
     : tMem("none");
 
   const prCount = progreso.marcas.filter((m) => getRecordTipo(m) === "pr").length;
