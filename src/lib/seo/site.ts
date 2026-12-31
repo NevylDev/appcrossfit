@@ -1,31 +1,72 @@
 import type { Metadata } from "next";
 import { APP_CONFIG } from "@/lib/config/app-config";
 
-/** URL de despliegue en Vercel (técnica). Override con NEXT_PUBLIC_SITE_URL. */
-export const CANONICAL_SITE_URL = "https://appcrossfit.vercel.app";
+export type SiteLocale = "es" | "en";
+
+/** Dominio canónico de producción. Override con NEXT_PUBLIC_SITE_URL. */
+export const CANONICAL_SITE_URL = "https://app.athron.mx";
+
+export const OG_IMAGE_PATH = "/og-athron.jpg";
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
+export const OG_IMAGE_ALT = "ATHRON — Train. Track. Progress.";
 
 export function getSiteUrl(): string {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) {
+    return CANONICAL_SITE_URL;
   }
-  return CANONICAL_SITE_URL;
+
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(normalized).origin;
+  } catch {
+    return CANONICAL_SITE_URL;
+  }
 }
 
-const descriptions: Record<"es" | "en", string> = {
-  es: "ATHRON — Plataforma SaaS multi-tenant para boxes de CrossFit. Reservas, membresías, ranking, coaches y progreso de atletas.",
-  en: "ATHRON — Multi-tenant SaaS platform for CrossFit boxes. Bookings, memberships, ranking, coaches and athlete progress.",
+export const SITE_TITLES: Record<SiteLocale, string> = {
+  es: `${APP_CONFIG.BRAND_NAME} — Gestión Integral de Boxes`,
+  en: `${APP_CONFIG.BRAND_NAME} — All-in-One Box Management`,
 };
 
-const titles: Record<"es" | "en", string> = {
-  es: `${APP_CONFIG.BRAND_NAME} — Plataforma para boxes CrossFit`,
-  en: `${APP_CONFIG.BRAND_NAME} — CrossFit box platform`,
+export const SITE_DESCRIPTIONS: Record<SiteLocale, string> = {
+  es: "CrossFit y entrenamiento funcional: reservas en tiempo real, membresías, WODs, rankings y seguimiento de atletas.",
+  en: "CrossFit & functional training: real-time bookings, memberships, WODs, rankings, and athlete tracking.",
 };
 
-export function buildSiteMetadata(locale: "es" | "en" = "es"): Metadata {
+const SITE_KEYWORDS: Record<SiteLocale, string[]> = {
+  es: [
+    "ATHRON",
+    "CrossFit",
+    "entrenamiento funcional",
+    "gestión de boxes",
+    "reservas en tiempo real",
+    "membresías",
+    "WODs",
+    "rankings",
+    "seguimiento de atletas",
+  ],
+  en: [
+    "ATHRON",
+    "CrossFit",
+    "functional training",
+    "box management",
+    "real-time bookings",
+    "memberships",
+    "WODs",
+    "rankings",
+    "athlete tracking",
+  ],
+};
+
+export function buildSiteMetadata(locale: SiteLocale = "es"): Metadata {
   const siteUrl = getSiteUrl();
-  const title = titles[locale];
-  const description = descriptions[locale];
-  const ogImage = `${siteUrl}/og-athron.jpg`;
+  const title = SITE_TITLES[locale];
+  const description = SITE_DESCRIPTIONS[locale];
+  const canonicalUrl = `${siteUrl}/${locale}/login`;
+  const ogImageUrl = `${siteUrl}${OG_IMAGE_PATH}`;
+  const isHttps = ogImageUrl.startsWith("https://");
 
   return {
     metadataBase: new URL(siteUrl),
@@ -36,6 +77,14 @@ export function buildSiteMetadata(locale: "es" | "en" = "es"): Metadata {
     description,
     applicationName: APP_CONFIG.BRAND_NAME,
     manifest: "/manifest.json",
+    alternates: {
+      canonical: canonicalUrl,
+      languages: {
+        es: `${siteUrl}/es/login`,
+        en: `${siteUrl}/en/login`,
+        "x-default": `${siteUrl}/es/login`,
+      },
+    },
     appleWebApp: {
       capable: true,
       title: APP_CONFIG.BRAND_NAME,
@@ -55,34 +104,25 @@ export function buildSiteMetadata(locale: "es" | "en" = "es"): Metadata {
       ],
     },
     other: {
-      "mobile-web-app-capable": "yes",
       "apple-mobile-web-app-capable": "yes",
-      "apple-mobile-web-app-title": APP_CONFIG.BRAND_NAME,
     },
-    keywords: [
-      "ATHRON",
-      "CrossFit",
-      "box",
-      "reservas",
-      "membresías",
-      "gym management",
-    ],
+    keywords: SITE_KEYWORDS[locale],
     authors: [{ name: APP_CONFIG.BRAND_NAME }],
     openGraph: {
       type: "website",
       locale: locale === "es" ? "es_MX" : "en_US",
       alternateLocale: locale === "es" ? ["en_US"] : ["es_MX"],
-      url: `${siteUrl}/${locale}/login`,
+      url: canonicalUrl,
       siteName: APP_CONFIG.BRAND_NAME,
       title,
       description,
       images: [
         {
-          url: ogImage,
-          secureUrl: ogImage,
-          width: 1200,
-          height: 630,
-          alt: "ATHRON — Train. Track. Progress.",
+          url: ogImageUrl,
+          ...(isHttps ? { secureUrl: ogImageUrl } : {}),
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
+          alt: OG_IMAGE_ALT,
           type: "image/jpeg",
         },
       ],
@@ -91,11 +131,29 @@ export function buildSiteMetadata(locale: "es" | "en" = "es"): Metadata {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: [
+        {
+          url: ogImageUrl,
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
+          alt: OG_IMAGE_ALT,
+        },
+      ],
     },
     robots: {
       index: true,
       follow: true,
     },
+  };
+}
+
+/**
+ * Fallback del layout raíz sin `title.template` para evitar que Next.js
+ * aplique `%s | ATHRON` sobre el `title.default` de `src/app/[locale]/layout.tsx`.
+ */
+export function buildRootMetadata(): Metadata {
+  return {
+    ...buildSiteMetadata("es"),
+    title: SITE_TITLES.es,
   };
 }

@@ -1,7 +1,7 @@
 {
   "name": "ATHRON",
   "short_name": "ATHRON",
-  "description": "ATHRON — Train. Track. Progress. Plataforma SaaS multi-tenant para boxes de CrossFit.",
+  "description": "Gestión integral para boxes de CrossFit y entrenamiento funcional: reservas en tiempo real, membresías, WODs, rankings y seguimiento de atletas.",
   "start_url": "/es",
   "scope": "/",
   "display": "standalone",
