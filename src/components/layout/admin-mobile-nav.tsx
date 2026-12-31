@@ -180,8 +180,8 @@ export function AdminMobileNav({
     <>
       <MobileNavProgress visible={pendingHref !== null} />
 
-      <header className="sticky top-0 z-40 w-full shrink-0 border-b border-white/5 bg-background/90 backdrop-blur-md md:hidden safe-top">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 safe-top">
+      <header className="sticky top-0 z-40 w-full shrink-0 border-b border-white/5 bg-background/95 backdrop-blur-md md:hidden mobile-header-safe">
+        <div className="flex items-center justify-between gap-3 px-4 pb-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl brand-gradient">
               <Dumbbell className="h-4 w-4 text-white" />

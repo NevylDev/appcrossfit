@@ -117,7 +117,7 @@ export function ProfileForm({
   const photoPreview = isBoxOwner ? boxLogoUrl : profile.foto_url;
 
   return (
-    <div className="space-y-5 pb-24 md:pb-0">
+    <div className="space-y-5 pb-28 md:pb-0">
       <SocioPageHeader
         title={tn("profile")}
         subtitle={pageSubtitle}

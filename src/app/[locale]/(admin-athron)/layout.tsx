@@ -18,11 +18,11 @@ export default async function AthronAdminLayout({
   await requireSuperAdmin(locale);
 
   return (
-    <div className="flex min-h-screen mobile-page w-full overflow-x-hidden">
+    <div className="flex min-h-screen mobile-page w-full overflow-x-clip">
       <AthronAdminSidebar />
       <div className="flex flex-1 flex-col min-h-screen min-w-0 w-full">
         <AthronAdminMobileHeader />
-        <main className="flex-1 w-full px-4 py-4 md:p-8 md:max-w-7xl md:mx-auto overflow-x-hidden">
+        <main className="flex-1 w-full px-4 py-4 md:p-8 md:max-w-7xl md:mx-auto overflow-x-clip">
           {children}
         </main>
       </div>

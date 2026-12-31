@@ -134,8 +134,8 @@ export function SocioMobileNav({ brandLabel }: { brandLabel?: string }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full shrink-0 border-b border-white/5 bg-background/90 backdrop-blur-md md:hidden safe-top">
-        <div className="flex items-center justify-between gap-2 px-3 py-2">
+      <header className="sticky top-0 z-40 w-full shrink-0 border-b border-white/5 bg-background/95 backdrop-blur-md md:hidden mobile-header-safe">
+        <div className="flex items-center justify-between gap-2 px-3 pb-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg brand-gradient">
               <Dumbbell className="h-3.5 w-3.5 text-white" />

@@ -37,7 +37,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased overflow-x-hidden;
+    @apply bg-background text-foreground antialiased overflow-x-clip;
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -67,6 +67,16 @@
   }
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
+  }
+  /* Header móvil: margen compacto en navegador y holgura real bajo el status bar /
+     blur superior de iOS (Dynamic Island / iOS standalone PWA). */
+  .mobile-header-safe {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  }
+  @media (display-mode: standalone) {
+    .mobile-header-safe {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 2rem);
+    }
   }
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);

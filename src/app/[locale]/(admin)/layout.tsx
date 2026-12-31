@@ -22,7 +22,7 @@ export default async function AdminLayout({
   const today = todayInTimezone(boxConfig.timezone);
 
   return (
-    <div className="flex min-h-screen mobile-page w-full overflow-x-hidden">
+    <div className="flex min-h-screen mobile-page w-full overflow-x-clip">
       <AdminSidebar
         isCoach={profile.rol === "coach"}
         brandLabel={boxConfig.name}
@@ -36,7 +36,7 @@ export default async function AdminLayout({
         <header className="hidden md:flex items-center justify-end border-b border-white/5 px-6 py-3 shrink-0">
           <LanguageSwitcher />
         </header>
-        <main className="flex-1 w-full px-4 py-4 md:p-8 md:max-w-6xl md:mx-auto overflow-x-hidden">
+        <main className="flex-1 w-full px-4 py-4 md:p-8 md:max-w-6xl md:mx-auto overflow-x-clip">
           <DailyMotivationBanner
             audience="coach"
             locale={locale}
