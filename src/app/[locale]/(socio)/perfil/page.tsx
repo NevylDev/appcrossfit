@@ -64,7 +64,7 @@ export default async function PerfilPage({
   ).length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-w-xl md:max-w-2xl">
       <AthleteProfileSummary
         nombre={profile.nombre_completo}
         fotoUrl={profile.foto_url}
@@ -75,7 +75,7 @@ export default async function PerfilPage({
         rank={ranking?.month_rank ?? null}
         membershipLabel={membershipLabel}
       />
-      <ProfileForm profile={profile} email={user?.email} />
+      <ProfileForm profile={profile} email={user?.email} hideMobileHeader />
     </div>
   );
 }

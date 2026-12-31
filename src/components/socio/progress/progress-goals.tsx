@@ -202,7 +202,7 @@ export function ProgressGoals({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-red-400 hover:text-red-300"
+                  className="h-10 w-10 text-red-400 hover:text-red-300"
                   onClick={() => setDeleteTarget(goal)}
                   disabled={loading}
                   aria-label={t("deleteGoal")}
@@ -220,7 +220,7 @@ export function ProgressGoals({
               <Button
                 size="sm"
                 variant="outline"
-                className="h-9 rounded-xl text-xs"
+                className="min-h-11 rounded-xl text-xs font-semibold"
                 disabled={loading}
                 onClick={() => void markComplete(goal.id)}
               >

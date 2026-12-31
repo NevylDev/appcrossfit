@@ -153,7 +153,14 @@ export const AthleteCard = forwardRef<HTMLDivElement, AthleteCardProps>(
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to top, rgba(14,14,16,0.96) 0%, rgba(14,14,16,0.75) 28%, rgba(8,8,10,0.35) 58%, rgba(0,0,0,0.12) 100%)",
+                  "linear-gradient(to bottom, rgba(8,8,10,0.82) 0%, rgba(8,8,10,0.36) 18%, rgba(8,8,10,0) 38%)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(14,14,16,0.96) 0%, rgba(14,14,16,0.78) 30%, rgba(8,8,10,0.32) 60%, rgba(0,0,0,0.08) 100%)",
               }}
             />
           </div>

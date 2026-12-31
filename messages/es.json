@@ -39,8 +39,12 @@
     "bioPlaceholder": "Ej: Voy por las mañanas, mi meta es mi primer muscle up",
     "photo": "Foto de perfil",
     "selectPhoto": "Elegir foto",
+    "changePhoto": "Cambiar foto",
     "photoProcessing": "Preparando foto…",
-    "photoCropHint": "Formato vertical estilo Instagram — conservamos tu encuadre original.",
+    "photoCropHint": "Formato vertical 4:5 — conservamos tu encuadre original.",
+    "photoRatioBadge": "4:5 vertical",
+    "photoReadyToSave": "Lista para guardar",
+    "unsavedChanges": "Tienes cambios sin guardar",
     "photoCropFailed": "No pudimos preparar la foto. Intenta con otra imagen.",
     "photoPlaceholder": "Tu foto de perfil",
     "removePhoto": "Quitar",
@@ -161,7 +165,14 @@
     "myProgress": "Mi progreso",
     "legacy": "Legacy",
     "ranking": "Ranking",
-    "athletes": "Mis atletas"
+    "athletes": "Mis atletas",
+    "mobileTabs": {
+      "myBookings": "Reservas",
+      "membership": "Membresía",
+      "myProgress": "Progreso",
+      "legacy": "Legacy",
+      "profile": "Perfil"
+    }
   },
   "myAthletes": {
     "title": "Mis atletas",
@@ -198,11 +209,25 @@
       "save": "Guardar y actualizar card",
       "photoHint": "Sube tu foto en",
       "photoLink": "Perfil",
+      "noPhotoBadge": "Sin foto",
       "nameHint": "Nombre en la card:",
       "nameLink": "Editar en Perfil"
     },
     "preview": {
-      "title": "Vista previa"
+      "title": "Vista previa",
+      "dimensions": {
+        "story": "9:16 · 1080×1920",
+        "post": "4:5 · 1080×1350",
+        "square": "1:1 · 1080×1080"
+      }
+    },
+    "disciplines": {
+      "CrossFit": "CrossFit",
+      "Hyrox": "Hyrox",
+      "Weightlifting": "Halterofilia",
+      "Gymnastics": "Gimnasia",
+      "Functional Fitness": "Entrenamiento Funcional",
+      "Endurance": "Resistencia"
     },
     "fields": {
       "birthDate": "Fecha de nacimiento",
@@ -216,9 +241,9 @@
       "tagline": "Tu frase Legacy"
     },
     "levels": {
-      "beginner": "Beginner",
-      "intermediate": "Intermediate",
-      "advanced": "Advanced",
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado",
       "rx": "RX"
     },
     "card": {
@@ -293,13 +318,35 @@
     "pendingTitle": "Cuenta pendiente",
     "expiredTitle": "Membresía vencida",
     "blockedTitle": "Acceso bloqueado",
-    "daysRemaining": "{days, plural, =0 {Vence hoy} =1 {Queda 1 día} other {Quedan # días}}"
+    "daysRemaining": "{days, plural, =0 {Vence hoy} =1 {Queda 1 día} other {Quedan # días}}",
+    "portal": {
+      "cycleProgress": "Progreso del ciclo",
+      "startedOn": "Inicio: {date}",
+      "expiringSoonHint": "Tu plan vence pronto. Contacta al admin para renovar sin perder continuidad.",
+      "renewHint": "Renovación directa con el admin de tu box.",
+      "bookClassCta": "Reservar clase",
+      "attendanceTitle": "Tu ritmo este ciclo",
+      "thisWeek": "Esta semana",
+      "thisMonth": "Este mes",
+      "streak": "Racha",
+      "rulesTitle": "Reglas del box",
+      "ruleCancel": "Cancela hasta {hours} h antes del inicio de la clase.",
+      "ruleBookingClose": "Las reservas cierran {minutes} min antes de empezar.",
+      "ruleMaxBookings": "Hasta {max} reservas activas al mismo tiempo.",
+      "ruleExpiryAlert": "Aviso automático {days} días antes de vencer tu plan.",
+      "quickAccessTitle": "Accesos rápidos",
+      "goToBookings": "Ir a reservas",
+      "goToProgress": "Mi progreso",
+      "goToLegacy": "Athlete Card",
+      "noHistoryYet": "Aún no tienes historial de membresías registrado."
+    }
   },
   "socio": {
     "greeting": "Hola, {name}",
     "bookingsSubtitle": "Elige el día y reserva tu clase en segundos.",
     "membershipSubtitle": "Consulta tu plan y fechas de vencimiento.",
     "profileSubtitle": "Actualiza tu foto y datos de contacto.",
+    "profileSectionTitle": "Foto y datos personales",
     "profileEmailHint": "Correo de acceso a tu cuenta (no editable).",
     "profileLegacyHint": "Peso, estatura, disciplina y tu Athlete Card están en",
     "profileLegacyHintDetail": "nombre y foto se editan aquí.",
@@ -569,6 +616,8 @@
     "bookedDayTomorrow": "mañana",
     "bookedDayOn": "el {date}",
     "tryAnotherDay": "Prueba otro día de la semana",
+    "viewNextAvailableDay": "Ver próximo día con clases",
+    "noUpcomingClassesHint": "Cuando tu box publique nuevos horarios aparecerán aquí.",
     "deleteClass": "Eliminar clase",
     "deleteClassConfirm": "¿Eliminar {name} del {date}?",
     "deleteClassWarning": "Hay socios inscritos. Se cancelarán sus reservas.",
@@ -1084,7 +1133,9 @@
   },
   "motivation": {
     "dailyTitle": "Mensaje del día",
-    "birthdayTitle": "🎂 ¡Feliz cumpleaños!"
+    "birthdayTitle": "🎂 ¡Feliz cumpleaños!",
+    "hide": "Ocultar",
+    "show": "Ver frase del día"
   },
   "birthdays": {
     "title": "Cumpleaños",
@@ -1232,7 +1283,8 @@
     "rmReps": "Repeticiones del RM",
     "rmRepsOption": "{count, plural, =1 {1 rep} other {# reps}}",
     "invalidReps": "Selecciona las repeticiones del RM",
-    "addRecord": "Agregar record",
+    "addRecord": "Agregar récord",
+    "recordsHeading": "Tus récords ({count})",
     "deleteRecord": "Eliminar record",
     "deleteRecordTitle": "Eliminar record",
     "deleteRecordConfirm": "¿Eliminar {record}? Se quitarán los puntos de ranking asociados a este logro.",

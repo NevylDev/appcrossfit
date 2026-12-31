@@ -41,14 +41,15 @@ function MobileNavTab({
       className={cn(
         "mobile-bottom-nav-tab",
         active
-          ? "text-primary bg-primary/10"
+          ? "text-primary bg-primary/12"
           : "text-muted-foreground active:bg-white/5",
         pending && "opacity-60"
       )}
       aria-busy={pending}
+      aria-current={active ? "page" : undefined}
     >
-      <Icon className={cn("mobile-bottom-nav-icon", active && "stroke-[2.5]")} />
-      <span className="truncate max-w-full text-center">{label}</span>
+      <Icon className={cn("mobile-bottom-nav-icon", active && "stroke-[2.4]")} />
+      <span className="w-full truncate text-center">{label}</span>
     </Link>
   );
 }
@@ -154,7 +155,7 @@ export function SocioMobileNav({ brandLabel }: { brandLabel?: string }) {
             <button
               type="button"
               onClick={logout}
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-white/5 hover:text-foreground"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={ta("logout")}
             >
               <LogOut className="h-4 w-4" />
@@ -163,14 +164,17 @@ export function SocioMobileNav({ brandLabel }: { brandLabel?: string }) {
         </div>
       </header>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/5 bg-card/95 backdrop-blur-md md:hidden safe-bottom">
-        <div className="mobile-bottom-nav flex items-stretch justify-around gap-0.5 px-1 sm:px-1.5">
-          {links.map(({ href, icon, key }) => (
+      <nav
+        aria-label={t("myBookings")}
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-card/95 backdrop-blur-md md:hidden"
+      >
+        <div className="mobile-bottom-nav flex items-stretch justify-between gap-1 px-1.5">
+          {links.map(({ href, icon: Icon, key }) => (
             <MobileNavTab
               key={href}
               href={href}
-              icon={icon}
-              label={t(key)}
+              icon={Icon}
+              label={t(`mobileTabs.${key}`)}
               active={pathname.startsWith(href)}
               pending={pendingHref === href}
               onNavigate={() => setPendingHref(href)}

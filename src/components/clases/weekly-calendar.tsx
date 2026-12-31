@@ -668,7 +668,7 @@ export function WeeklyCalendar({
   return (
     <div className={cn("space-y-3", !socioCompact && "md:space-y-6")}>
       {daysWithClasses.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
+        <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 -mx-1 px-1 scrollbar-none">
           {daysWithClasses.map((ds) => {
             const isSelected = ds === selected;
             const count = displayClases.filter(
@@ -685,10 +685,10 @@ export function WeeklyCalendar({
                   setBookError(null);
                 }}
                 className={cn(
-                  "relative flex shrink-0 flex-col items-center rounded-xl px-2.5 text-xs font-semibold transition-all",
+                  "relative flex shrink-0 snap-start flex-col items-center rounded-xl px-2.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   socioCompact
-                    ? "min-w-[50px] min-h-11 justify-center py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    : "min-w-[56px] py-2.5 rounded-2xl",
+                    ? "min-w-[52px] min-h-11 justify-center py-2"
+                    : "min-w-[56px] min-h-11 py-2.5 rounded-2xl",
                   isSelected
                     ? "brand-gradient text-white glow-primary"
                     : "bg-secondary/60 text-muted-foreground",
@@ -774,16 +774,42 @@ export function WeeklyCalendar({
       )}
 
       {daysWithClasses.length === 0 || dayClases.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 py-12 text-center">
-          <CalendarX2 className="mx-auto h-10 w-10 text-muted-foreground/40 mb-3" />
-          <p className="text-muted-foreground font-medium">
-            {isAdmin ? t("adminNoClassesDay") : t("noClasses")}
-          </p>
-          {daysWithClasses.length > 0 && !isAdmin && (
-            <p className="text-xs text-muted-foreground/70 mt-1">
-              {t("tryAnotherDay")}
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-8 text-center space-y-3">
+          <CalendarX2 className="mx-auto h-9 w-9 text-muted-foreground/45" aria-hidden />
+          <div className="space-y-1">
+            <p className="text-sm text-foreground/90 font-semibold">
+              {isAdmin ? t("adminNoClassesDay") : t("noClasses")}
             </p>
-          )}
+            {!isAdmin && (
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                {daysWithClasses.length > 0
+                  ? t("tryAnotherDay")
+                  : t("noUpcomingClassesHint")}
+              </p>
+            )}
+          </div>
+          {!isAdmin &&
+            (() => {
+              const nextAvailable =
+                daysWithClasses.find((ds) => ds > selected) ??
+                daysWithClasses.find((ds) => ds !== selected);
+              if (!nextAvailable) return null;
+              return (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="min-h-11 rounded-xl font-semibold"
+                  onClick={() => {
+                    setSelected(nextAvailable);
+                    onDayChange?.(nextAvailable);
+                    setCancelError(null);
+                    setBookError(null);
+                  }}
+                >
+                  {t("viewNextAvailableDay")}
+                </Button>
+              );
+            })()}
         </div>
       ) : isAdmin ? (
         <div className="space-y-5">

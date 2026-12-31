@@ -29,12 +29,21 @@ function isWeightUnit(unidad: PrUnidad): boolean {
   return unidad === "lbs" || unidad === "kg";
 }
 
-export function formatPrValue(valor: number, unidad: PrUnidad): string {
+export function formatPrValue(
+  valor: number,
+  unidad: PrUnidad,
+  locale?: string
+): string {
   if (unidad === "segundos") return formatSeconds(valor);
-  if (isWeightUnit(unidad)) return `${valor} lb`;
-  if (unidad === "reps") return `${valor} reps`;
-  if (unidad === "metros") return `${valor} m`;
-  return String(valor);
+  const formatted = locale
+    ? new Intl.NumberFormat(locale === "en" ? "en-US" : "es-MX", {
+        maximumFractionDigits: 1,
+      }).format(valor)
+    : String(valor);
+  if (isWeightUnit(unidad)) return `${formatted} lb`;
+  if (unidad === "reps") return `${formatted} reps`;
+  if (unidad === "metros") return `${formatted} m`;
+  return formatted;
 }
 
 export function formatSeconds(totalSeconds: number): string {

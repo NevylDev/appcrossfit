@@ -20,7 +20,7 @@ import {
 } from "@/lib/progreso/badges";
 import { cn } from "@/lib/utils";
 
-const PREVIEW_LIMIT = 3;
+const PREVIEW_LIMIT = 5;
 
 export function ProgressBadgesSummary({ input }: { input: BadgeInput }) {
   const t = useTranslations("progress");
@@ -155,30 +155,32 @@ function SummaryCard({
   const hasUnlocked = preview.some(Boolean);
 
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5 space-y-2">
+    <div className="rounded-2xl border border-white/10 bg-card/50 p-3.5 space-y-2.5 min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Icon className={cn("h-3.5 w-3.5 shrink-0", iconClassName)} />
-          <p className="text-[10px] font-bold uppercase tracking-wider truncate">
+        <div className="flex items-center gap-2 min-w-0">
+          <Icon className={cn("h-4 w-4 shrink-0", iconClassName)} aria-hidden />
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] truncate">
             {title}
-          </p>
+          </h2>
         </div>
-        <span className="shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
+        <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold tabular-nums text-foreground/85">
           {count}
         </span>
       </div>
 
       {hasUnlocked ? (
-        <div className="flex flex-wrap gap-1">{preview}</div>
+        <div className="flex gap-1.5 overflow-x-auto snap-x snap-mandatory scrollbar-none -mx-0.5 px-0.5 pb-0.5 sm:flex-wrap sm:overflow-visible">
+          {preview}
+        </div>
       ) : (
-        <p className="text-[10px] text-muted-foreground">{emptyLabel}</p>
+        <p className="text-xs text-muted-foreground py-1">{emptyLabel}</p>
       )}
 
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="h-7 w-full text-[10px] text-orange-400 hover:text-orange-300"
+        className="min-h-10 w-full rounded-xl text-xs font-semibold text-orange-400 hover:bg-orange-500/10 hover:text-orange-300"
         onClick={onViewAll}
       >
         {hasMore ? `${viewAllLabel} (${count})` : viewAllLabel}
@@ -201,11 +203,11 @@ function BadgeChip({
   if (!unlocked) {
     return (
       <div
-        className="flex items-center gap-1 rounded-md border border-white/5 bg-black/20 px-1.5 py-1 opacity-45"
+        className="flex items-center gap-1.5 rounded-xl border border-white/5 bg-black/25 px-2.5 py-1.5 opacity-45"
         title={lockedLabel}
       >
-        <Lock className="h-2.5 w-2.5 text-muted-foreground shrink-0" />
-        <span className="text-[9px] font-medium text-muted-foreground line-clamp-2 leading-snug">
+        <Lock className="h-3 w-3 text-muted-foreground shrink-0" aria-hidden />
+        <span className="text-[11px] font-medium text-muted-foreground line-clamp-2 leading-snug">
           {label}
         </span>
       </div>
@@ -215,18 +217,21 @@ function BadgeChip({
   return (
     <div
       className={cn(
-        "flex items-center gap-1 rounded-md border px-1.5 py-1",
+        "flex shrink-0 snap-start items-center gap-1.5 rounded-xl border px-2.5 py-1.5",
         mastered
-          ? "border-orange-400/35 bg-orange-500/15"
+          ? "border-orange-400/40 bg-orange-500/15"
           : "border-orange-500/20 bg-orange-500/10"
       )}
     >
       {mastered ? (
-        <Star className="h-2.5 w-2.5 text-orange-300 shrink-0 fill-orange-400/30" />
+        <Star
+          className="h-3 w-3 text-orange-300 shrink-0 fill-orange-400/30"
+          aria-hidden
+        />
       ) : (
-        <Award className="h-2.5 w-2.5 text-orange-400 shrink-0" />
+        <Award className="h-3 w-3 text-orange-400 shrink-0" aria-hidden />
       )}
-      <span className="text-[9px] font-semibold text-orange-50 line-clamp-2 leading-snug">
+      <span className="whitespace-nowrap text-[11px] font-semibold text-orange-50 leading-none">
         {label}
       </span>
     </div>

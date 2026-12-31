@@ -39,8 +39,12 @@
     "bioPlaceholder": "E.g. I train in the mornings, working on my first muscle up",
     "photo": "Profile photo",
     "selectPhoto": "Choose photo",
+    "changePhoto": "Change photo",
     "photoProcessing": "Preparing photo…",
-    "photoCropHint": "Vertical Instagram-style format — we keep your original framing.",
+    "photoCropHint": "Vertical 4:5 format — we keep your original framing.",
+    "photoRatioBadge": "4:5 vertical",
+    "photoReadyToSave": "Ready to save",
+    "unsavedChanges": "You have unsaved changes",
     "photoCropFailed": "Could not prepare the photo. Try another image.",
     "photoPlaceholder": "Your profile photo",
     "removePhoto": "Remove",
@@ -161,7 +165,14 @@
     "myProgress": "My progress",
     "legacy": "Legacy",
     "ranking": "Ranking",
-    "athletes": "My athletes"
+    "athletes": "My athletes",
+    "mobileTabs": {
+      "myBookings": "Bookings",
+      "membership": "Plan",
+      "myProgress": "Progress",
+      "legacy": "Legacy",
+      "profile": "Profile"
+    }
   },
   "myAthletes": {
     "title": "My athletes",
@@ -198,11 +209,25 @@
       "save": "Save and update card",
       "photoHint": "Upload your photo in",
       "photoLink": "Profile",
+      "noPhotoBadge": "No photo",
       "nameHint": "Name on card:",
       "nameLink": "Edit in Profile"
     },
     "preview": {
-      "title": "Preview"
+      "title": "Preview",
+      "dimensions": {
+        "story": "9:16 · 1080×1920",
+        "post": "4:5 · 1080×1350",
+        "square": "1:1 · 1080×1080"
+      }
+    },
+    "disciplines": {
+      "CrossFit": "CrossFit",
+      "Hyrox": "Hyrox",
+      "Weightlifting": "Weightlifting",
+      "Gymnastics": "Gymnastics",
+      "Functional Fitness": "Functional Fitness",
+      "Endurance": "Endurance"
     },
     "fields": {
       "birthDate": "Date of birth",
@@ -293,13 +318,35 @@
     "pendingTitle": "Account pending",
     "expiredTitle": "Membership expired",
     "blockedTitle": "Access blocked",
-    "daysRemaining": "{days, plural, =0 {Expires today} =1 {1 day left} other {# days left}}"
+    "daysRemaining": "{days, plural, =0 {Expires today} =1 {1 day left} other {# days left}}",
+    "portal": {
+      "cycleProgress": "Billing cycle",
+      "startedOn": "Started: {date}",
+      "expiringSoonHint": "Your plan expires soon. Contact the admin to renew without losing momentum.",
+      "renewHint": "Renew directly with your box admin.",
+      "bookClassCta": "Book a class",
+      "attendanceTitle": "Your rhythm",
+      "thisWeek": "This week",
+      "thisMonth": "This month",
+      "streak": "Streak",
+      "rulesTitle": "Box rules",
+      "ruleCancel": "Cancel up to {hours} h before class starts.",
+      "ruleBookingClose": "Bookings close {minutes} min before start.",
+      "ruleMaxBookings": "Up to {max} active bookings at the same time.",
+      "ruleExpiryAlert": "Automatic reminder {days} days before expiry.",
+      "quickAccessTitle": "Quick access",
+      "goToBookings": "Go to bookings",
+      "goToProgress": "My progress",
+      "goToLegacy": "Athlete Card",
+      "noHistoryYet": "No membership history recorded yet."
+    }
   },
   "socio": {
     "greeting": "Hi, {name}",
     "bookingsSubtitle": "Pick a day and book your class in seconds.",
     "membershipSubtitle": "Check your plan and expiry dates.",
     "profileSubtitle": "Update your photo and contact details.",
+    "profileSectionTitle": "Photo & personal details",
     "profileEmailHint": "Your login email (cannot be changed here).",
     "profileLegacyHint": "Weight, height, discipline and your Athlete Card live in",
     "profileLegacyHintDetail": "name and photo are edited here.",
@@ -570,6 +617,8 @@
     "bookedDayTomorrow": "tomorrow",
     "bookedDayOn": "on {date}",
     "tryAnotherDay": "Try another day of the week",
+    "viewNextAvailableDay": "Go to next day with classes",
+    "noUpcomingClassesHint": "When your box publishes upcoming classes they will show up here.",
     "deleteClass": "Delete class",
     "deleteClassConfirm": "Delete {name} on {date}?",
     "deleteClassWarning": "Members are enrolled. Their bookings will be removed.",
@@ -1085,7 +1134,9 @@
   },
   "motivation": {
     "dailyTitle": "Message of the day",
-    "birthdayTitle": "🎂 Happy birthday!"
+    "birthdayTitle": "🎂 Happy birthday!",
+    "hide": "Hide",
+    "show": "Show daily quote"
   },
   "birthdays": {
     "title": "Birthdays",
@@ -1234,6 +1285,7 @@
     "rmRepsOption": "{count, plural, =1 {1 rep} other {# reps}}",
     "invalidReps": "Select RM reps",
     "addRecord": "Add record",
+    "recordsHeading": "Your records ({count})",
     "deleteRecord": "Delete record",
     "deleteRecordTitle": "Delete record",
     "deleteRecordConfirm": "Delete {record}? Associated ranking points for this achievement will be removed.",

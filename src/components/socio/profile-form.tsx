@@ -21,12 +21,14 @@ export function ProfileForm({
   variant = "default",
   subtitle,
   boxLogoUrl = null,
+  hideMobileHeader = false,
 }: {
   profile: Profile;
   email?: string | null;
   variant?: "default" | "coach" | "box_owner";
   subtitle?: string;
   boxLogoUrl?: string | null;
+  hideMobileHeader?: boolean;
 }) {
   const t = useTranslations("auth");
   const tc = useTranslations("common");
@@ -106,6 +108,7 @@ export function ProfileForm({
     }
 
     setSaved(true);
+    setPhoto(null);
     router.refresh();
     setLoading(false);
   };
@@ -116,16 +119,33 @@ export function ProfileForm({
 
   const photoPreview = isBoxOwner ? boxLogoUrl : profile.foto_url;
 
+  const isDirty =
+    photo !== null ||
+    form.nombre_completo !== profile.nombre_completo ||
+    form.telefono !== (profile.telefono ?? "") ||
+    form.bio !== (profile.bio ?? "");
+
   return (
-    <div className="space-y-5 pb-28 md:pb-0">
+    <div className={isDirty ? "space-y-4 pb-20 md:pb-0" : "space-y-4 pb-2 md:pb-0"}>
       <SocioPageHeader
         title={tn("profile")}
         subtitle={pageSubtitle}
+        className={hideMobileHeader ? "hidden md:block" : undefined}
       />
 
-      <div className="rounded-2xl border border-white/10 bg-card/50 p-4 md:p-6 space-y-4">
+      <div className="rounded-2xl border border-white/10 bg-card/50 p-4 sm:p-5 md:p-6 space-y-4">
+        {hideMobileHeader && (
+          <div className="md:hidden">
+            <h2 className="text-sm font-bold">{ts("profileSectionTitle")}</h2>
+            {pageSubtitle && (
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {pageSubtitle}
+              </p>
+            )}
+          </div>
+        )}
         <div>
-          <Label htmlFor="profile-photo">
+          <Label htmlFor="profile-photo" className="text-xs font-semibold text-foreground/90">
             {isBoxOwner ? ta("boxPhoto") : t("photo")}
           </Label>
           <PhotoUploadInput
@@ -217,19 +237,7 @@ export function ProfileForm({
           </p>
         )}
 
-        <div className="hidden md:block space-y-2">
-          <Button onClick={save} disabled={loading} className="w-full h-12 rounded-xl">
-            {loading ? tc("loading") : tc("save")}
-          </Button>
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          {saved && (
-            <p className="text-sm text-green-400 text-center">{tc("success")}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="md:hidden fixed bottom-24 left-0 right-0 z-30 px-4 safe-bottom">
-        <div className="rounded-2xl border border-white/10 bg-card/95 backdrop-blur-md p-3 shadow-xl">
+        <div className="space-y-2 pt-2">
           <Button
             onClick={save}
             disabled={loading}
@@ -237,16 +245,29 @@ export function ProfileForm({
           >
             {loading ? tc("loading") : tc("save")}
           </Button>
-          {error && (
-            <p className="text-sm text-red-400 text-center mt-2">{error}</p>
-          )}
+          {error && <p className="text-sm text-red-400 text-center">{error}</p>}
           {saved && (
-            <p className="text-sm text-green-400 text-center mt-2">
-              {tc("success")}
-            </p>
+            <p className="text-sm text-green-400 text-center">{tc("success")}</p>
           )}
         </div>
       </div>
+
+      {isDirty && (
+        <div className="md:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-30 animate-in slide-in-from-bottom-3 duration-200">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-orange-500/30 bg-[#0d0d0f]/95 px-3.5 py-2.5 shadow-xl shadow-black/60 backdrop-blur-md">
+            <p className="text-xs font-medium text-foreground/90 truncate">
+              {t("unsavedChanges")}
+            </p>
+            <Button
+              onClick={save}
+              disabled={loading}
+              className="min-h-11 shrink-0 rounded-xl px-5 font-semibold"
+            >
+              {loading ? tc("loading") : tc("save")}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

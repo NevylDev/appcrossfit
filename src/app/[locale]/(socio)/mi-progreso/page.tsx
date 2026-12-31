@@ -32,10 +32,11 @@ export default async function MiProgresoPage({
   ]);
 
   return (
-    <div className="space-y-4 pb-24 md:pb-0 md:max-w-4xl md:mx-auto w-full">
+    <div className="space-y-4 md:max-w-4xl md:mx-auto w-full">
       <SocioPageHeader
         title={t("expediente.title")}
         subtitle={t("expediente.pageSubtitle")}
+        className="hidden md:block"
       />
       <FeatureGate
         entitlements={entitlements}

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { Share2, Sparkles } from "lucide-react";
+import { Pencil, Share2, Sparkles } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -57,11 +58,29 @@ const DISCIPLINES = [
   "Endurance",
 ] as const;
 
-function previewScaleForFormat(format: LegacyCardFormat): number {
-  if (typeof window === "undefined") return 0.28;
-  const maxW = Math.min(window.innerWidth - 48, 420);
-  const { width } = LEGACY_CARD_DIMENSIONS[format];
-  return Math.min(maxW / width, 0.35);
+type DisciplineKey = (typeof DISCIPLINES)[number];
+
+function isKnownDiscipline(value: string): value is DisciplineKey {
+  return (DISCIPLINES as readonly string[]).includes(value);
+}
+
+function initials(nombre: string) {
+  return nombre
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+function previewScaleForWidth(
+  format: LegacyCardFormat,
+  containerWidth: number
+): number {
+  const safeW = Math.max(220, Math.min(containerWidth, 380));
+  const { width, height } = LEGACY_CARD_DIMENSIONS[format];
+  const maxPreviewHeight = format === "story" ? 560 : 460;
+  return Math.min(safeW / width, maxPreviewHeight / height, 0.36);
 }
 
 function sanitizeYears(value: number | null | undefined): string {
@@ -206,8 +225,15 @@ export function LegacyClient({
     anos_entrenando: sanitizeYears(perfilDeportivo?.anos_entrenando),
   });
 
-  const previewPerfil = useMemo(
-    (): AtletaPerfilDeportivo => ({
+  const previewPerfil = useMemo((): AtletaPerfilDeportivo => {
+    const rawDiscipline = form.disciplina.trim();
+    const displayDiscipline = rawDiscipline
+      ? isKnownDiscipline(rawDiscipline)
+        ? t(`disciplines.${rawDiscipline}`)
+        : rawDiscipline
+      : null;
+
+    return {
       usuario_id: profile.id,
       peso_corporal_kg: form.peso_corporal_kg
         ? parseFloat(form.peso_corporal_kg)
@@ -221,12 +247,11 @@ export function LegacyClient({
       notas: perfilDeportivo?.notas ?? null,
       updated_at: perfilDeportivo?.updated_at ?? new Date().toISOString(),
       fecha_nacimiento: form.fecha_nacimiento || null,
-      disciplina: form.disciplina.trim() || null,
+      disciplina: displayDiscipline,
       nivel_deportivo: form.nivel_deportivo || null,
       frase_legacy: form.frase_legacy.trim() || null,
-    }),
-    [form, profile.id, perfilDeportivo]
-  );
+    };
+  }, [form, profile.id, perfilDeportivo, t]);
 
   const cardData = useMemo(
     () =>
@@ -388,125 +413,148 @@ export function LegacyClient({
     [shareReady, profile.nombre_completo, t, tc]
   );
 
+  const previewContainerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.28);
 
   useEffect(() => {
-    setScale(previewScaleForFormat(format));
-    const onResize = () => setScale(previewScaleForFormat(format));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    const updateScale = () => {
+      const measured =
+        previewContainerRef.current?.clientWidth ??
+        (typeof window !== "undefined" ? window.innerWidth - 56 : 320);
+      setScale(previewScaleForWidth(format, measured - 24));
+    };
+
+    updateScale();
+
+    const el = previewContainerRef.current;
+    if (el && typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(updateScale);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
   }, [format]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 pb-28 md:pb-10">
-      <SocioPageHeader
-        title={t("title")}
-        subtitle={t("subtitle")}
-        badge={
-          <span className="inline-flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-400">
-            <Sparkles className="h-3 w-3" />
-            Athlete Card · ATHRON
-          </span>
-        }
-      />
+    <div className="mx-auto max-w-4xl space-y-6 pb-4 md:pb-10">
+      <div className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-orange-400">
+          <Sparkles className="h-3 w-3 shrink-0" aria-hidden />
+          Athlete Card · ATHRON
+        </span>
+        <SocioPageHeader title={t("title")} subtitle={t("subtitle")} />
+      </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <section className="min-w-0 space-y-5 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <section className="min-w-0 space-y-4 overflow-hidden rounded-2xl border border-white/10 bg-card/50 p-4 sm:p-5 md:p-6">
           <div>
             <h2 className="text-sm font-bold">{t("editor.title")}</h2>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
               {t("editor.hint")}
             </p>
           </div>
 
-          {!profile.foto_url && (
-            <p className="text-xs text-orange-400/90 rounded-lg border border-orange-500/20 bg-orange-500/5 px-3 py-2">
-              {t("editor.photoHint")}{" "}
-              <Link href="/perfil" className="underline font-medium">
-                {t("editor.photoLink")}
-              </Link>
-            </p>
-          )}
-
-          <p className="text-xs text-muted-foreground rounded-lg border border-white/10 bg-black/20 px-3 py-2">
-            {t("editor.nameHint")}{" "}
-            <span className="font-semibold text-foreground">
-              {profile.nombre_completo}
-            </span>
-            {" · "}
-            <Link href="/perfil" className="text-orange-400 underline font-medium">
-              {t("editor.nameLink")}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/25 p-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Avatar className="h-11 w-11 shrink-0 ring-1 ring-white/15">
+                {profile.foto_url ? (
+                  <AvatarImage src={profile.foto_url} alt="" />
+                ) : null}
+                <AvatarFallback className="text-xs font-bold bg-white/5">
+                  {initials(profile.nombre_completo)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <p className="text-sm font-bold truncate">
+                  {profile.nombre_completo}
+                </p>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="truncate">{boxName}</span>
+                  {!profile.foto_url && (
+                    <span className="shrink-0 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-semibold text-orange-300">
+                      {t("editor.noPhotoBadge")}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+            <Link
+              href="/perfil"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-orange-500/30 bg-orange-500/10 px-3 text-xs font-semibold text-orange-300 hover:bg-orange-500/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span>{t("editor.photoLink")}</span>
             </Link>
-          </p>
+          </div>
 
-          <div className="min-w-0 space-y-4">
-            <div>
-              <Label>{t("fields.birthDate")}</Label>
-              <Input
-                type="date"
-                lang={locale === "es" ? "es-MX" : "en-US"}
-                className="input-date-compact [color-scheme:dark] mt-1.5"
-                value={form.fecha_nacimiento}
-                onChange={(e) =>
-                  setForm({ ...form, fecha_nacimiento: e.target.value })
-                }
-              />
+          <div className="min-w-0 space-y-3.5">
+            <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <Label className="text-xs font-semibold text-foreground/90">
+                  {t("fields.discipline")}
+                </Label>
+                <Select
+                  value={form.disciplina || "__none__"}
+                  onValueChange={(v) =>
+                    setForm({
+                      ...form,
+                      disciplina: v === "__none__" ? "" : v,
+                    })
+                  }
+                >
+                  <SelectTrigger className="mt-1.5 h-11 rounded-xl">
+                    <SelectValue placeholder={t("fields.disciplinePlaceholder")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">—</SelectItem>
+                    {DISCIPLINES.map((d) => (
+                      <SelectItem key={d} value={d}>
+                        {t(`disciplines.${d}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0">
+                <Label className="text-xs font-semibold text-foreground/90">
+                  {t("fields.level")}
+                </Label>
+                <Select
+                  value={form.nivel_deportivo || "__none__"}
+                  onValueChange={(v) =>
+                    setForm({
+                      ...form,
+                      nivel_deportivo:
+                        v === "__none__" ? "" : (v as AthleticLevel),
+                    })
+                  }
+                >
+                  <SelectTrigger className="mt-1.5 h-11 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">—</SelectItem>
+                    {LEVELS.map((l) => (
+                      <SelectItem key={l} value={l}>
+                        {t(`levels.${l}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            <div>
-              <Label>{t("fields.discipline")}</Label>
-              <Select
-                value={form.disciplina || "__none__"}
-                onValueChange={(v) =>
-                  setForm({
-                    ...form,
-                    disciplina: v === "__none__" ? "" : v,
-                  })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t("fields.disciplinePlaceholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">—</SelectItem>
-                  {DISCIPLINES.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>{t("fields.level")}</Label>
-              <Select
-                value={form.nivel_deportivo || "__none__"}
-                onValueChange={(v) =>
-                  setForm({
-                    ...form,
-                    nivel_deportivo:
-                      v === "__none__" ? "" : (v as AthleticLevel),
-                  })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">—</SelectItem>
-                  {LEVELS.map((l) => (
-                    <SelectItem key={l} value={l}>
-                      {t(`levels.${l}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>{t("fields.height")}</Label>
+
+            <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <Label className="text-xs font-semibold text-foreground/90">
+                  {t("fields.height")}
+                </Label>
                 <Input
                   type="number"
                   inputMode="numeric"
+                  className="mt-1.5 h-11 rounded-xl"
                   value={form.estatura_cm}
                   onChange={(e) =>
                     setForm({ ...form, estatura_cm: e.target.value })
@@ -514,11 +562,14 @@ export function LegacyClient({
                   placeholder="175"
                 />
               </div>
-              <div>
-                <Label>{t("fields.weight")}</Label>
+              <div className="min-w-0">
+                <Label className="text-xs font-semibold text-foreground/90">
+                  {t("fields.weight")}
+                </Label>
                 <Input
                   type="number"
                   inputMode="decimal"
+                  className="mt-1.5 h-11 rounded-xl"
                   value={form.peso_corporal_kg}
                   onChange={(e) =>
                     setForm({ ...form, peso_corporal_kg: e.target.value })
@@ -527,26 +578,55 @@ export function LegacyClient({
                 />
               </div>
             </div>
-            <div>
-              <Label>{t("fields.years")}</Label>
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                step={1}
-                value={form.anos_entrenando}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value === "" || /^\d+$/.test(value)) {
-                    setForm({ ...form, anos_entrenando: value });
+
+            <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <Label className="text-xs font-semibold text-foreground/90">
+                  {t("fields.birthDate")}
+                </Label>
+                <Input
+                  type="date"
+                  lang={locale === "es" ? "es-MX" : "en-US"}
+                  className="input-date-compact [color-scheme:dark] mt-1.5"
+                  value={form.fecha_nacimiento}
+                  onChange={(e) =>
+                    setForm({ ...form, fecha_nacimiento: e.target.value })
                   }
-                }}
-                placeholder="3"
-              />
+                />
+              </div>
+              <div className="min-w-0">
+                <Label className="text-xs font-semibold text-foreground/90">
+                  {t("fields.years")}
+                </Label>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={1}
+                  className="mt-1.5 h-11 rounded-xl"
+                  value={form.anos_entrenando}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === "" || /^\d+$/.test(value)) {
+                      setForm({ ...form, anos_entrenando: value });
+                    }
+                  }}
+                  placeholder="3"
+                />
+              </div>
             </div>
+
             <div>
-              <Label>{t("fields.tagline")}</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-xs font-semibold text-foreground/90">
+                  {t("fields.tagline")}
+                </Label>
+                <span className="text-[11px] text-muted-foreground tabular-nums">
+                  {form.frase_legacy.length}/120
+                </span>
+              </div>
               <Textarea
+                className="mt-1.5 rounded-xl"
                 value={form.frase_legacy}
                 onChange={(e) =>
                   setForm({ ...form, frase_legacy: e.target.value })
@@ -559,7 +639,7 @@ export function LegacyClient({
           </div>
 
           <Button
-            className="w-full"
+            className="w-full h-12 rounded-xl font-semibold"
             onClick={() => void save()}
             disabled={loading}
           >
@@ -573,24 +653,29 @@ export function LegacyClient({
           )}
         </section>
 
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+        <section className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-sm font-bold">{t("preview.title")}</h2>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-400/90 mt-1">
-                {t("card.poweredBy")}
+              <p className="text-[11px] font-medium text-muted-foreground tabular-nums mt-0.5">
+                {t(`preview.dimensions.${format}`)}
               </p>
             </div>
-            <div className="flex rounded-lg border border-white/10 p-0.5">
+            <div
+              role="group"
+              aria-label={t("preview.title")}
+              className="inline-flex rounded-xl border border-white/10 bg-white/[0.03] p-1"
+            >
               {(["story", "post", "square"] as const).map((f) => (
                 <button
                   key={f}
                   type="button"
+                  aria-pressed={format === f}
                   onClick={() => setFormat(f)}
                   className={cn(
-                    "rounded-md px-2.5 py-1 text-[10px] font-bold uppercase transition-colors",
+                    "min-h-9 rounded-lg px-3 text-[11px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     format === f
-                      ? "brand-gradient text-white"
+                      ? "brand-gradient text-white shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -600,16 +685,21 @@ export function LegacyClient({
             </div>
           </div>
 
-          <div className="flex justify-center overflow-hidden rounded-2xl border border-white/15 bg-zinc-800/25 p-3">
-            <AthleteCard
-              data={cardData}
-              format={format}
-              previewScale={scale}
-              labels={cardLabels}
-            />
+          <div
+            ref={previewContainerRef}
+            className="flex justify-center overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/60 p-3 shadow-inner"
+          >
+            <div className="overflow-hidden rounded-xl ring-1 ring-white/15 shadow-2xl shadow-black/60">
+              <AthleteCard
+                data={cardData}
+                format={format}
+                previewScale={scale}
+                labels={cardLabels}
+              />
+            </div>
           </div>
 
-          <div className="border-t border-white/10 pt-4 space-y-2">
+          <div className="space-y-2 pt-1">
             {!shareReady && (
               <p className="text-xs text-center text-muted-foreground px-2">
                 {assetsReady
@@ -619,7 +709,7 @@ export function LegacyClient({
             )}
             <Button
               variant="default"
-              className="w-full h-12 text-base font-semibold"
+              className="w-full h-12 rounded-xl text-base font-semibold"
               disabled={loading || !shareReady}
               onClick={() => void runExport(format)}
             >

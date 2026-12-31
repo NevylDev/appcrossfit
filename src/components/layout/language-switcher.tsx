@@ -16,8 +16,13 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <Button variant="ghost" size="sm" onClick={toggle} className="gap-2">
-      <Globe className="h-4 w-4" />
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={toggle}
+      className="min-h-11 rounded-xl px-2.5 gap-1.5"
+    >
+      <Globe className="h-4 w-4" aria-hidden />
       {locale === "es" ? "EN" : "ES"}
     </Button>
   );

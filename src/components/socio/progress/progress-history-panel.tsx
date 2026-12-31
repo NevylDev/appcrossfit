@@ -125,7 +125,7 @@ export function ProgressHistoryPanel({
     ? ""
     : deleteTarget.type === "pr"
       ? t("deleteRecordConfirm", {
-          record: `${t(`exercises.${deleteTarget.marca.ejercicio}`)} · ${formatPrValue(deleteTarget.marca.valor, deleteTarget.marca.unidad)}`,
+          record: `${t(`exercises.${deleteTarget.marca.ejercicio}`)} · ${formatPrValue(deleteTarget.marca.valor, deleteTarget.marca.unidad, locale)}`,
         })
       : t("deleteSkillHistoryConfirm", {
           skill: skillLabel(deleteTarget.entry),
@@ -148,7 +148,7 @@ export function ProgressHistoryPanel({
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">
                   {t(`exercises.${m.ejercicio}`)} ·{" "}
-                  {formatPrValue(m.valor, m.unidad)} ·{" "}
+                  {formatPrValue(m.valor, m.unidad, locale)} ·{" "}
                   {formatRecordTipoLabel(m, t)}
                 </p>
                 <p className="text-[11px] text-muted-foreground tabular-nums">

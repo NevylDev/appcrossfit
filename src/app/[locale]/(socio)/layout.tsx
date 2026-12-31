@@ -35,14 +35,14 @@ export default async function SocioLayout({
     : null;
 
   return (
-    <div className="flex min-h-screen mobile-page w-full overflow-x-clip">
+    <div className="flex min-h-screen w-full overflow-x-clip">
       <SocioDesktopSidebar brandLabel={boxConfig.name} />
       <div className="flex flex-1 flex-col min-w-0 w-full">
         <SocioMobileNav brandLabel={boxConfig.name} />
         <header className="hidden md:flex items-center justify-end border-b border-white/5 px-6 py-3 shrink-0">
           <LanguageSwitcher />
         </header>
-        <main className="flex-1 w-full px-4 py-3 md:p-8 md:max-w-4xl md:mx-auto overflow-x-clip pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8">
+        <main className="flex-1 w-full px-4 pt-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:p-8 md:max-w-4xl md:mx-auto overflow-x-clip">
           <SocioTopBanner
             locale={locale}
             today={today}

@@ -42,29 +42,34 @@ export async function AthleteProfileSummary({
   ];
 
   return (
-    <section className="rounded-2xl bg-white/[0.03] ring-1 ring-white/10 px-4 py-4 space-y-4">
-      <div className="flex items-center gap-3">
-        <Avatar className="h-14 w-14 ring-1 ring-white/10">
+    <section className="rounded-2xl border border-white/10 bg-card/50 p-4 space-y-4">
+      <div className="flex items-center gap-3.5">
+        <Avatar className="h-14 w-14 shrink-0 ring-2 ring-white/10">
           {fotoUrl ? <AvatarImage src={fotoUrl} alt="" /> : null}
-          <AvatarFallback className="text-base font-semibold">
+          <AvatarFallback className="text-base font-bold bg-white/5">
             {initials(nombre)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="text-lg font-bold truncate">{nombre}</p>
-          <p className="text-sm text-muted-foreground truncate">{boxName}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-lg font-black tracking-tight truncate">{nombre}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-orange-400/85 truncate">
+            {boxName}
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5 truncate">
             {t("membership")}: {membershipLabel}
           </p>
         </div>
       </div>
       <div className="grid grid-cols-4 gap-2">
         {stats.map((s) => (
-          <div key={s.label} className="text-center">
-            <p className="text-base font-bold tabular-nums leading-none">
+          <div
+            key={s.label}
+            className="rounded-xl border border-white/[0.06] bg-black/20 px-1.5 py-2.5 text-center"
+          >
+            <p className="text-base font-black tabular-nums leading-none">
               {s.value}
             </p>
-            <p className="text-[10px] text-muted-foreground mt-1 leading-tight">
+            <p className="text-[10px] text-muted-foreground mt-1.5 leading-tight truncate">
               {s.label}
             </p>
           </div>

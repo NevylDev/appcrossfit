@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { CalendarPlus } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -145,20 +146,19 @@ export function AthleteNextClassEmpty({
   const t = useTranslations("socioHome");
 
   return (
-    <section className="space-y-2">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {t("nextClass.label")}
-      </h2>
-      <div className="rounded-2xl bg-white/[0.03] ring-1 ring-dashed ring-white/15 px-4 py-5 space-y-3">
-        <div>
-          <p className="text-base font-semibold">{t("nextClass.emptyTitle")}</p>
-          <p className="text-sm text-muted-foreground mt-1">
+    <section className="rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-500/[0.08] via-card/60 to-card/40 px-4 py-3.5">
+      <div className="flex flex-col gap-3 min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-foreground leading-snug">
+            {t("nextClass.emptyTitle")}
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
             {t("nextClass.emptyDesc")}
           </p>
         </div>
         <Button
           type="button"
-          className="min-h-11 w-full sm:w-auto rounded-lg"
+          className="min-h-11 w-full min-[390px]:w-auto shrink-0 rounded-xl font-semibold gap-1.5"
           disabled={!canBook}
           onClick={() =>
             document.getElementById("horario")?.scrollIntoView({
@@ -167,6 +167,7 @@ export function AthleteNextClassEmpty({
             })
           }
         >
+          <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden />
           {t("nextClass.bookNow")}
         </Button>
       </div>

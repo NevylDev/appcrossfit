@@ -4,7 +4,10 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { MembershipBanner } from "@/components/membresias/membership-banner";
 import { AthleteHomeHeader } from "@/components/socio/home/athlete-home-header";
-import { AthleteNextClassCard } from "@/components/socio/home/athlete-next-class-card";
+import {
+  AthleteNextClassCard,
+  AthleteNextClassEmpty,
+} from "@/components/socio/home/athlete-next-class-card";
 import { AthleteExpandableSection } from "@/components/socio/home/athlete-expandable-section";
 import { WeeklyCalendar } from "@/components/clases/weekly-calendar";
 import { FeatureGate } from "@/components/plans/feature-gate";
@@ -94,7 +97,7 @@ export function AthleteHomeDashboard({
         : t("context.noBooking");
 
   return (
-    <div className="space-y-6 pb-6 md:space-y-8 md:pb-8 max-w-xl md:max-w-2xl">
+    <div className="space-y-5 pb-4 md:space-y-7 md:pb-8 max-w-xl md:max-w-2xl">
       <AthleteHomeHeader
         greeting={greeting}
         firstName={firstName}
@@ -119,7 +122,7 @@ export function AthleteHomeDashboard({
         title={ts("bookingsSubtitle")}
         description={ts("bookingsSubtitle")}
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           {localNextBooking ? (
             <AthleteNextClassCard
               booking={localNextBooking}
@@ -127,6 +130,8 @@ export function AthleteHomeDashboard({
               gymTimezone={gymTimezone}
               onReservationsChange={setLocalReservas}
             />
+          ) : !showBanner ? (
+            <AthleteNextClassEmpty canBook={canBook} />
           ) : null}
 
           {constancy}

@@ -458,17 +458,23 @@ export function AthleteProgress({
 
       <ProgressBadgesSummary input={badgeInput} />
 
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none pt-1">
+      <div
+        role="tablist"
+        aria-label={t("expediente.title")}
+        className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-none -mx-4 px-4 py-1 md:mx-0 md:px-0"
+      >
         {(["prs", "skills", "goals", "history"] as Tab[]).map((key) => (
           <button
             key={key}
             type="button"
+            role="tab"
+            aria-selected={tab === key}
             onClick={() => setTab(key)}
             className={cn(
-              "shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200",
+              "min-h-11 shrink-0 snap-start whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               tab === key
-                ? "bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg shadow-orange-500/20"
-                : "bg-white/[0.04] text-muted-foreground border border-white/5 hover:border-orange-500/20"
+                ? "brand-gradient text-white shadow-lg shadow-orange-500/20"
+                : "bg-white/[0.04] text-muted-foreground border border-white/10 hover:border-orange-500/30 hover:text-foreground"
             )}
           >
             {t(`tabs.${key}`)}
@@ -497,19 +503,29 @@ export function AthleteProgress({
       {tab === "prs" && (
         <div className="space-y-4">
           {latestMarcas.size === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/10 py-14 text-center space-y-4">
-              <p className="text-sm text-muted-foreground px-6">
+            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] py-12 text-center space-y-4 px-5">
+              <p className="text-sm text-muted-foreground">
                 {t("noPrsYet")}
               </p>
-              <Button className="gap-1.5" onClick={() => openPrDialog()}>
+              <Button
+                className="min-h-11 rounded-xl font-semibold gap-1.5"
+                onClick={() => openPrDialog()}
+              >
                 <Plus className="h-4 w-4" />
                 {t("addRecord")}
               </Button>
             </div>
           ) : (
             <>
-              <div className="flex justify-end">
-                <Button size="sm" className="gap-1.5" onClick={() => openPrDialog()}>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  {t("recordsHeading", { count: latestMarcas.size })}
+                </h2>
+                <Button
+                  size="sm"
+                  className="min-h-11 rounded-xl px-4 font-semibold gap-1.5 shrink-0"
+                  onClick={() => openPrDialog()}
+                >
                   <Plus className="h-4 w-4" />
                   {t("addRecord")}
                 </Button>
@@ -539,7 +555,7 @@ export function AthleteProgress({
                   return (
                     <Card
                       key={`${latest.ejercicio}-${tipo}-${latest.rm_reps ?? 0}`}
-                      className="border-white/5 rounded-2xl"
+                      className="border-white/10 rounded-2xl bg-card/50"
                     >
                       <CardHeader className="pb-2">
                         <div className="flex items-start justify-between gap-2">
@@ -551,11 +567,11 @@ export function AthleteProgress({
                               {formatRecordTipoLabel(latest, t)}
                             </Badge>
                           </div>
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex items-center gap-0.5 shrink-0 -mr-1.5 -mt-1">
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 text-primary"
+                              className="min-h-10 px-2.5 text-primary font-semibold"
                               onClick={() =>
                                 openPrDialog(
                                   latest.ejercicio,
@@ -568,8 +584,8 @@ export function AthleteProgress({
                             </Button>
                             <Button
                               variant="ghost"
-                              size="sm"
-                              className="h-8 text-red-400 hover:text-red-300"
+                              size="icon"
+                              className="h-10 w-10 text-red-400 hover:text-red-300"
                               onClick={() => setDeleteTarget(latest)}
                               disabled={loading}
                               aria-label={t("deleteRecord")}
@@ -580,10 +596,10 @@ export function AthleteProgress({
                         </div>
                       </CardHeader>
                       <CardContent className="space-y-1">
-                        <p className="text-2xl font-black brand-text">
-                          {formatPrValue(latest.valor, latest.unidad)}
+                        <p className="text-2xl font-black brand-text tabular-nums">
+                          {formatPrValue(latest.valor, latest.unidad, locale)}
                         </p>
-                        <p className="text-[11px] text-muted-foreground tabular-nums">
+                        <p className="text-xs text-muted-foreground tabular-nums">
                           {formatCompactDate(latest.fecha, locale)}
                         </p>
                         {delta && (
@@ -634,7 +650,7 @@ export function AthleteProgress({
                     >
                       <SelectTrigger
                         className={cn(
-                          "h-8 w-[7.25rem] shrink-0 rounded-lg border-white/10 px-2 text-xs",
+                          "min-h-10 w-[7.75rem] shrink-0 rounded-xl border-white/10 px-2.5 text-xs",
                           estado === "dominado" &&
                             "border-green-500/30 text-green-400",
                           estado === "logrado" &&
