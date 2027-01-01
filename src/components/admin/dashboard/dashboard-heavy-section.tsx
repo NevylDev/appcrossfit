@@ -160,6 +160,11 @@ export async function DashboardHeavySection({
             viewStats: td("charts.viewStats"),
             trend: ts("trend"),
             demand: ts("demand"),
+            emptyTrendTitle: td("charts.emptyTrendTitle"),
+            emptyTrendDesc: td("charts.emptyTrendDesc"),
+            emptyDemandTitle: td("charts.emptyDemandTitle"),
+            emptyDemandDesc: td("charts.emptyDemandDesc"),
+            createClassCta: td("charts.createClassCta"),
           }}
         />
       </FeatureGate>

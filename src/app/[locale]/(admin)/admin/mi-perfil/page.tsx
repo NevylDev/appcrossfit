@@ -28,18 +28,21 @@ export default async function AdminMiPerfilPage({
     : null;
 
   return (
-    <ProfileForm
-      profile={profile}
-      email={user?.email}
-      variant={isCoach ? "coach" : isBoxOwner ? "box_owner" : "default"}
-      subtitle={
-        isCoach
-          ? t("coachProfileDesc")
-          : isBoxOwner
-            ? t("boxOwnerProfileDesc")
-            : undefined
-      }
-      boxLogoUrl={boxConfig?.logoUrl ?? null}
-    />
+    <div className="max-w-xl md:max-w-2xl">
+      <ProfileForm
+        profile={profile}
+        email={user?.email}
+        variant={isCoach ? "coach" : isBoxOwner ? "box_owner" : "default"}
+        subtitle={
+          isCoach
+            ? t("coachProfileDesc")
+            : isBoxOwner
+              ? t("boxOwnerProfileDesc")
+              : undefined
+        }
+        boxLogoUrl={boxConfig?.logoUrl ?? null}
+        hideMobileHeader
+      />
+    </div>
   );
 }

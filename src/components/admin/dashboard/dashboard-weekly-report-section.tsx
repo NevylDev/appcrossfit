@@ -8,6 +8,7 @@ import type { BoxEntitlements } from "@/lib/entitlements/types";
 export async function DashboardWeeklyReportSection({
   boxId,
   entitlements,
+  locale = "es",
 }: {
   boxId: string;
   entitlements: BoxEntitlements;
@@ -24,13 +25,16 @@ export async function DashboardWeeklyReportSection({
 
   const defaults = getCurrentWeekRange(box.timezone);
   const today = getTodayInBox(box.timezone);
+  const clampedTo = defaults.to > today ? today : defaults.to;
+  const clampedFrom = defaults.from > clampedTo ? clampedTo : defaults.from;
 
   return (
     <DashboardWeeklyReportCard
-      defaultFrom={defaults.from}
-      defaultTo={defaults.to}
+      defaultFrom={clampedFrom}
+      defaultTo={clampedTo}
       maxDate={today}
       timeZone={box.timezone}
+      locale={locale}
       labels={{
         title: td("weeklyReport.title"),
         description: td("weeklyReport.description"),
@@ -44,6 +48,8 @@ export async function DashboardWeeklyReportSection({
         rangeTooLong: td("weeklyReport.rangeTooLong"),
         rangeInverted: td("weeklyReport.rangeInverted"),
         rangeFuture: td("weeklyReport.rangeFuture"),
+        expand: td("weeklyReport.expand"),
+        collapse: td("weeklyReport.collapse"),
       }}
     />
   );

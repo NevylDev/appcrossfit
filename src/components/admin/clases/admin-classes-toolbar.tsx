@@ -39,61 +39,68 @@ export function AdminClassesToolbar({
         t("adminFilterCoaches"));
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t("adminSearchPlaceholder")}
-            className="pl-9 h-9 bg-white/[0.03] border-white/10"
-          />
-        </div>
+    <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+      <div className="relative flex-1 min-w-0">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <Input
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder={t("adminSearchPlaceholder")}
+          className="pl-9 h-11 rounded-xl bg-white/[0.03] border-white/10 text-base sm:text-sm"
+        />
+      </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Select value={coachFilter} onValueChange={onCoachFilterChange}>
-            <SelectTrigger className="w-[120px] h-9 bg-white/[0.03] border-white/10">
-              <span className="truncate">{coachLabel}</span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("adminFilterAll")}</SelectItem>
-              {coaches.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.nombre_completo}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div className="flex items-center gap-2">
+        <Select value={coachFilter} onValueChange={onCoachFilterChange}>
+          <SelectTrigger className="flex-1 sm:flex-none sm:w-[150px] h-11 rounded-xl bg-white/[0.03] border-white/10 min-w-0">
+            <span className="truncate">{coachLabel}</span>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("adminFilterAll")}</SelectItem>
+            {coaches.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.nombre_completo}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-          <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
-            <button
-              type="button"
-              onClick={() => onViewModeChange("cards")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
-                viewMode === "cards"
-                  ? "bg-white/10 text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              {t("adminViewCards")}
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange("list")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
-                viewMode === "list"
-                  ? "bg-white/10 text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <List className="h-3.5 w-3.5" />
-              {t("adminViewList")}
-            </button>
-          </div>
+        <div
+          role="group"
+          aria-label={t("title")}
+          className="inline-flex shrink-0 rounded-xl border border-white/10 bg-black/25 p-1"
+        >
+          <button
+            type="button"
+            aria-pressed={viewMode === "cards"}
+            onClick={() => onViewModeChange("cards")}
+            className={cn(
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              viewMode === "cards"
+                ? "bg-white/10 text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
+            {t("adminViewCards")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === "list"}
+            onClick={() => onViewModeChange("list")}
+            className={cn(
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              viewMode === "list"
+                ? "bg-white/10 text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <List className="h-3.5 w-3.5" aria-hidden />
+            {t("adminViewList")}
+          </button>
         </div>
       </div>
     </div>

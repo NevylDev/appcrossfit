@@ -171,8 +171,15 @@
       "membership": "Membresía",
       "myProgress": "Progreso",
       "legacy": "Legacy",
-      "profile": "Perfil"
-    }
+      "profile": "Perfil",
+      "dashboard": "Inicio",
+      "users": "Atención",
+      "classes": "Clases",
+      "more": "Más",
+      "athletes": "Atletas"
+    },
+    "menuTitle": "Menú",
+    "mainNavAria": "Navegación principal"
   },
   "myAthletes": {
     "title": "Mis atletas",
@@ -618,6 +625,9 @@
     "tryAnotherDay": "Prueba otro día de la semana",
     "viewNextAvailableDay": "Ver próximo día con clases",
     "noUpcomingClassesHint": "Cuando tu box publique nuevos horarios aparecerán aquí.",
+    "adminEmptyDesc": "Programa una nueva clase o selecciona otra fecha del calendario.",
+    "quickDateLabel": "Ir a fecha",
+    "resetFilters": "Limpiar filtros",
     "deleteClass": "Eliminar clase",
     "deleteClassConfirm": "¿Eliminar {name} del {date}?",
     "deleteClassWarning": "Hay socios inscritos. Se cancelarán sus reservas.",
@@ -861,7 +871,12 @@
     "boxOwnerProfileDesc": "Actualiza el logo de tu box y la descripción de tu comunidad.",
     "boxPhoto": "Logo del box",
     "boxPhotoPlaceholder": "Logo de tu box",
-    "boxPhotoHint": "Se muestra en ranking, tarjetas y la app de tus atletas.",
+    "boxPhotoHint": "Formato cuadrado 1:1 — se muestra en ranking, tarjetas y la app de tus atletas.",
+    "boxPhotoSelect": "Elegir logo",
+    "boxPhotoChange": "Cambiar logo",
+    "boxPhotoRatioBadge": "1:1 logo",
+    "boxPhotoCircularPreview": "Vista en avatar",
+    "addPhoneCta": "+ Tel.",
     "boxBioPlaceholder": "Ej: Queremos ser el mejor box de CrossFit de la zona y crecer nuestra comunidad.",
     "boxBio": "Descripción del box",
     "boxBioHint": "Describe la visión o propuesta de tu box para tu equipo y socios.",
@@ -1059,12 +1074,19 @@
       "periodInvalid": "El periodo seleccionado no es válido.",
       "rangeTooLong": "El rango no puede superar {max} días.",
       "rangeInverted": "La fecha final no puede ser anterior a la inicial.",
-      "rangeFuture": "No puedes seleccionar fechas futuras."
+      "rangeFuture": "No puedes seleccionar fechas futuras.",
+      "expand": "Configurar",
+      "collapse": "Ocultar"
     },
     "charts": {
       "title": "Tendencias y demanda",
       "subtitle": "Evolución de asistencia y horarios con más reservas",
-      "viewStats": "Ver análisis completo"
+      "viewStats": "Ver análisis completo",
+      "emptyTrendTitle": "Sin asistencias registradas aún",
+      "emptyTrendDesc": "Cuando marques asistencias en tus clases verás aquí la evolución semanal.",
+      "emptyDemandTitle": "Sin demanda por horario aún",
+      "emptyDemandDesc": "Crea clases y abre reservas para identificar tus horarios pico.",
+      "createClassCta": "Crear clase"
     },
     "performance": {
       "title": "Rendimiento del box",

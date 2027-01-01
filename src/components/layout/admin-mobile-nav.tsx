@@ -120,7 +120,7 @@ function AdminMobileNavTab({
           className={cn("mobile-bottom-nav-icon", highlighted && "stroke-[2.5]")}
         />
       )}
-      <span className="truncate max-w-full text-center">{label}</span>
+      <span className="w-full truncate text-center">{label}</span>
     </Link>
   );
 }
@@ -128,12 +128,15 @@ function AdminMobileNavTab({
 export function AdminMobileNav({
   isCoach = false,
   brandLabel,
+  showAthronLink = false,
 }: {
   isCoach?: boolean;
   brandLabel?: string;
+  showAthronLink?: boolean;
 }) {
   const t = useTranslations("nav");
   const ta = useTranslations("auth");
+  const tat = useTranslations("athronAdmin");
   const pathname = usePathname();
   const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -181,13 +184,13 @@ export function AdminMobileNav({
       <MobileNavProgress visible={pendingHref !== null} />
 
       <header className="sticky top-0 z-40 w-full shrink-0 border-b border-white/5 bg-background/95 backdrop-blur-md md:hidden mobile-header-safe">
-        <div className="flex items-center justify-between gap-3 px-4 pb-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl brand-gradient">
-              <Dumbbell className="h-4 w-4 text-white" />
+        <div className="flex items-center justify-between gap-2 px-3 pb-2.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg brand-gradient">
+              <Dumbbell className="h-3.5 w-3.5 text-white" />
             </div>
-            <div className="min-w-0">
-              <p className="font-black text-xs tracking-wider uppercase brand-text truncate">
+            <div className="min-w-0 leading-tight">
+              <p className="font-bold text-[11px] tracking-wide uppercase brand-text truncate">
                 {brand}
               </p>
               <p className="text-sm font-semibold truncate">
@@ -195,13 +198,13 @@ export function AdminMobileNav({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <LanguageSwitcher />
             {isCoach && (
               <button
                 type="button"
                 onClick={logout}
-                className="rounded-lg p-2 text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={ta("logout")}
               >
                 <LogOut className="h-4 w-4" />
@@ -212,16 +215,16 @@ export function AdminMobileNav({
       </header>
 
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 isolate border-t border-white/5 bg-card/95 backdrop-blur-md pointer-events-auto md:hidden safe-bottom"
-        aria-label="Navegación principal"
+        className="fixed bottom-0 left-0 right-0 z-50 isolate border-t border-white/10 bg-card/95 backdrop-blur-md pointer-events-auto md:hidden"
+        aria-label={t("mainNavAria")}
       >
-        <div className="mobile-bottom-nav flex items-stretch justify-around gap-0.5 px-1 sm:px-1.5">
+        <div className="mobile-bottom-nav flex items-stretch justify-between gap-1 px-1.5">
           {tabs.map(({ href, icon: Icon, key }) => (
             <AdminMobileNavTab
               key={href}
               href={href}
               icon={Icon}
-              label={t(key)}
+              label={t(`mobileTabs.${key}`)}
               active={isSameRoute(pathname, href)}
               pending={pendingHref === href}
               navigationLocked={navigationLocked}
@@ -235,20 +238,24 @@ export function AdminMobileNav({
               onClick={() => setMoreOpen(true)}
               disabled={navigationLocked}
               className={cn(
-                "mobile-bottom-nav-tab relative z-10",
+                "mobile-bottom-nav-tab relative z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 moreActive
-                  ? "text-primary bg-primary/10"
+                  ? "text-primary bg-primary/12"
                   : "text-muted-foreground active:bg-white/5",
                 navigationLocked && "opacity-60"
               )}
+              aria-expanded={moreOpen}
+              aria-haspopup="dialog"
             >
               <MoreHorizontal
                 className={cn(
                   "mobile-bottom-nav-icon",
-                  moreActive && "stroke-[2.5]"
+                  moreActive && "stroke-[2.4]"
                 )}
               />
-              <span className="truncate max-w-full text-center">Más</span>
+              <span className="w-full truncate text-center">
+                {t("mobileTabs.more")}
+              </span>
             </button>
           )}
         </div>
@@ -256,9 +263,14 @@ export function AdminMobileNav({
 
       {!isCoach && (
         <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
-          <DialogContent className="max-w-sm">
-            <DialogHeader>
-              <DialogTitle>Menú</DialogTitle>
+          <DialogContent
+            onOpenAutoFocus={(e) => e.preventDefault()}
+            className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-white/10 bg-card/95 p-5 shadow-2xl backdrop-blur-xl"
+          >
+            <DialogHeader className="text-left">
+              <DialogTitle className="text-base font-bold">
+                {t("menuTitle")}
+              </DialogTitle>
             </DialogHeader>
             <div className="space-y-1">
               {adminMoreLinks.map(({ href, icon: Icon, key }) => {
@@ -272,31 +284,46 @@ export function AdminMobileNav({
                     prefetch
                     onClick={(e) => handleMoreLinkClick(e, href)}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium transition-colors min-h-[48px]",
+                      "flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active || pending
-                        ? "bg-primary/15 text-primary"
-                        : "hover:bg-white/5",
+                        ? "bg-primary/15 text-primary font-semibold"
+                        : "text-foreground/90 hover:bg-white/5",
                       pending && "opacity-80"
                     )}
                     aria-busy={pending}
+                    aria-current={active ? "page" : undefined}
                   >
                     {pending ? (
-                      <Loader2 className="h-6 w-6 shrink-0 animate-spin" />
+                      <Loader2 className="h-5 w-5 shrink-0 animate-spin" />
                     ) : (
-                      <Icon className="h-6 w-6 shrink-0" />
+                      <Icon className="h-5 w-5 shrink-0" />
                     )}
-                    {t(key)}
+                    <span>{t(key)}</span>
                   </Link>
                 );
               })}
-              <button
-                type="button"
-                onClick={logout}
-                className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground min-h-[48px]"
-              >
-                <LogOut className="h-6 w-6 shrink-0" />
-                {ta("logout")}
-              </button>
+
+              {showAthronLink && (
+                <Link
+                  href="/admin-athron/dashboard"
+                  onClick={() => setMoreOpen(false)}
+                  className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-3 text-sm font-semibold text-primary hover:bg-primary/15 transition-colors min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Dumbbell className="h-5 w-5 shrink-0" />
+                  <span>{tat("platformPanel")}</span>
+                </Link>
+              )}
+
+              <div className="pt-2 mt-2 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-300 transition-colors min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <LogOut className="h-5 w-5 shrink-0" />
+                  <span>{ta("logout")}</span>
+                </button>
+              </div>
             </div>
           </DialogContent>
         </Dialog>

@@ -65,10 +65,12 @@ export default async function AdminUsuariosPage({
       title={tinbox("title")}
       description={tinbox("subtitle")}
     >
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div>
-          <h1 className="text-3xl font-black brand-text">{tinbox("title")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="hidden md:block text-3xl font-black brand-text">
+            {tinbox("title")}
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground md:mt-1">
             {tinbox("subtitle")}
           </p>
         </div>

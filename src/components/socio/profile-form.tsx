@@ -136,20 +136,29 @@ export function ProfileForm({
       <div className="rounded-2xl border border-white/10 bg-card/50 p-4 sm:p-5 md:p-6 space-y-4">
         {hideMobileHeader && (
           <div className="md:hidden">
-            <h2 className="text-sm font-bold">{ts("profileSectionTitle")}</h2>
+            {!isBoxOwner && (
+              <h2 className="text-sm font-bold">{ts("profileSectionTitle")}</h2>
+            )}
             {pageSubtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p
+                className={
+                  isBoxOwner
+                    ? "text-xs text-muted-foreground leading-relaxed"
+                    : "text-xs text-muted-foreground mt-0.5"
+                }
+              >
                 {pageSubtitle}
               </p>
             )}
           </div>
         )}
-        <div>
+        <div className="space-y-1.5">
           <Label htmlFor="profile-photo" className="text-xs font-semibold text-foreground/90">
             {isBoxOwner ? ta("boxPhoto") : t("photo")}
           </Label>
           <PhotoUploadInput
             id="profile-photo"
+            shape={isBoxOwner ? "square" : "portrait"}
             initialPreview={photoPreview}
             onChange={handlePhotoChange}
             copy={
@@ -157,13 +166,17 @@ export function ProfileForm({
                 ? {
                     placeholder: ta("boxPhotoPlaceholder"),
                     cropHint: ta("boxPhotoHint"),
+                    selectLabel: ta("boxPhotoSelect"),
+                    changeLabel: ta("boxPhotoChange"),
+                    ratioBadge: ta("boxPhotoRatioBadge"),
+                    circularPreviewLabel: ta("boxPhotoCircularPreview"),
                   }
                 : undefined
             }
           />
         </div>
-        <div>
-          <Label>{t("fullName")}</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">{t("fullName")}</Label>
           <Input
             className="h-12 rounded-xl"
             value={form.nombre_completo}
@@ -172,8 +185,8 @@ export function ProfileForm({
             }
           />
         </div>
-        <div>
-          <Label>{t("email")}</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">{t("email")}</Label>
           <Input
             className="h-12 rounded-xl bg-white/5 text-muted-foreground"
             type="email"
@@ -181,12 +194,12 @@ export function ProfileForm({
             readOnly
             autoComplete="email"
           />
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground">
             {ts("profileEmailHint")}
           </p>
         </div>
-        <div>
-          <Label>{t("phone")}</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">{t("phone")}</Label>
           <Input
             className="h-12 rounded-xl"
             type="tel"
@@ -196,8 +209,8 @@ export function ProfileForm({
             }
           />
         </div>
-        <div>
-          <Label>{isBoxOwner ? ta("boxBio") : t("bio")}</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">{isBoxOwner ? ta("boxBio") : t("bio")}</Label>
           <Textarea
             className="rounded-xl min-h-[100px]"
             value={form.bio}
@@ -212,12 +225,12 @@ export function ProfileForm({
             rows={isCoach || isBoxOwner ? 4 : 3}
           />
           {isCoach && (
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground">
               {ta("coachBioHint")}
             </p>
           )}
           {isBoxOwner && (
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground">
               {ta("boxBioHint")}
             </p>
           )}

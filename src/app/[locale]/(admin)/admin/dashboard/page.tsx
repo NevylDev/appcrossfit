@@ -90,7 +90,7 @@ export default async function AdminDashboardPage({
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-10 max-w-6xl">
+    <div className="space-y-5 sm:space-y-7 pb-2 md:pb-8 max-w-6xl">
       <DashboardBoxHeader
         boxName={data.boxName}
         today={data.today}
@@ -106,20 +106,6 @@ export default async function AdminDashboardPage({
         <DashboardPlanCardSection
           entitlements={entitlements}
           labels={planCardLabels}
-        />
-      </Suspense>
-
-      <Suspense
-        fallback={
-          canUseFeature(entitlements, "resumen_semanal") ? (
-            <DashboardWeeklyReportSkeleton />
-          ) : null
-        }
-      >
-        <DashboardWeeklyReportSection
-          boxId={profile.box_id!}
-          entitlements={entitlements}
-          locale={locale}
         />
       </Suspense>
 
@@ -149,6 +135,35 @@ export default async function AdminDashboardPage({
           pendingPayment: td("todayHero.pendingPayment"),
         }}
       />
+
+      <section className="space-y-2.5">
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          {td("quickActions.title")}
+        </h2>
+        <DashboardQuickActions
+          labels={{
+            newClass: td("quickActions.newClass"),
+            newAthlete: td("quickActions.newAthlete"),
+            newCoach: td("quickActions.newCoach"),
+            assignMembership: td("quickActions.assignMembership"),
+            needsAttention: td("quickActions.needsAttention"),
+          }}
+        />
+      </section>
+
+      <Suspense
+        fallback={
+          canUseFeature(entitlements, "resumen_semanal") ? (
+            <DashboardWeeklyReportSkeleton />
+          ) : null
+        }
+      >
+        <DashboardWeeklyReportSection
+          boxId={profile.box_id!}
+          entitlements={entitlements}
+          locale={locale}
+        />
+      </Suspense>
 
       <DashboardAttentionCenter
         cases={essentialCases}
@@ -188,21 +203,6 @@ export default async function AdminDashboardPage({
           followUpToday: td("attention.followUpToday"),
         }}
       />
-
-      <section className="space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          {td("quickActions.title")}
-        </h2>
-        <DashboardQuickActions
-          labels={{
-            newClass: td("quickActions.newClass"),
-            newAthlete: td("quickActions.newAthlete"),
-            newCoach: td("quickActions.newCoach"),
-            assignMembership: td("quickActions.assignMembership"),
-            needsAttention: td("quickActions.needsAttention"),
-          }}
-        />
-      </section>
 
       <DashboardUpcomingClasses
         classes={data.todayClasses}

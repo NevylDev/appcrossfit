@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Check, Users, X } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Check, Users, X } from "lucide-react";
 import { WeeklyCalendar } from "@/components/clases/weekly-calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -682,12 +682,18 @@ export function AdminClasesClient({
     );
   }
 
+  const openCreateForDate = (date?: string) => {
+    setForm((prev) => ({ ...prev, fecha: date || calendarDay || today }));
+    setCreateError(null);
+    setOpen(true);
+  };
+
   return (
-    <div className="space-y-4 md:space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start">
-        <div>
+    <div className="space-y-3.5 md:space-y-5">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-between sm:items-start">
+        <div className="hidden sm:block">
           <h1 className="text-xl md:text-2xl font-black brand-text">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground mt-0.5 hidden sm:block">
+          <p className="text-sm text-muted-foreground mt-0.5">
             {t("adminSubtitle")}
           </p>
         </div>
@@ -698,7 +704,10 @@ export function AdminClasesClient({
           if (!v) setCreateError(null);
         }}>
           <DialogTrigger asChild>
-            <Button className="w-full sm:w-auto">{t("create")}</Button>
+            <Button className="w-full sm:w-auto min-h-11 rounded-xl font-semibold gap-1.5">
+              <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden />
+              {t("create")}
+            </Button>
           </DialogTrigger>
           <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
@@ -846,6 +855,15 @@ export function AdminClasesClient({
         adminViewMode={adminViewMode}
         adminSearch={adminSearch}
         adminCoachFilter={adminCoachFilter}
+        onCreateClass={canManageClases ? openCreateForDate : undefined}
+        onResetAdminFilters={
+          adminSearch.trim() || adminCoachFilter !== "all"
+            ? () => {
+                setAdminSearch("");
+                setAdminCoachFilter("all");
+              }
+            : undefined
+        }
       />
 
       {/* Mobile: slide-up attendance when class selected (omit when closed so it cannot block bottom nav taps) */}
@@ -916,9 +934,9 @@ export function AdminClasesClient({
         </CardContent>
       </Card>
 
-      {/* Mobile hint */}
-      {!selectedClase && (
-        <p className="md:hidden text-center text-sm text-muted-foreground pb-2">
+      {/* Mobile hint — only when there are classes on the selected day */}
+      {!selectedClase && attendanceDayClasses.length > 0 && (
+        <p className="md:hidden text-center text-xs text-muted-foreground pb-2">
           {t("tapClassForAttendance")}
         </p>
       )}

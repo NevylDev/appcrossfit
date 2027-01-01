@@ -88,17 +88,19 @@ export function DashboardWeeklySummary({
       )}
       <div
         className={cn(
-          "grid gap-3",
-          compact ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-3"
+          "grid gap-2.5",
+          compact ? "grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"
         )}
       >
-        <SummaryRow
-          icon={TrendingUp}
-          label={labels.attendance}
-          value={String(data.attendanceThisWeek)}
-          detail={labels.attendanceDetail}
-          accent="orange"
-        />
+        <div className={compact ? "col-span-2" : undefined}>
+          <SummaryRow
+            icon={TrendingUp}
+            label={labels.attendance}
+            value={String(data.attendanceThisWeek)}
+            detail={labels.attendanceDetail}
+            accent="orange"
+          />
+        </div>
         {labels.avgOccupancy && data.avgOccupancyThisWeek != null ? (
           <SummaryRow
             icon={Gauge}
@@ -132,12 +134,14 @@ export function DashboardWeeklySummary({
           value={String(data.goalsCompleted)}
           accent={data.goalsCompleted > 0 ? "green" : "neutral"}
         />
-        <SummaryRow
-          icon={CreditCard}
-          label={labels.memberships}
-          value={String(data.membershipsRenewed)}
-          accent={data.membershipsRenewed > 0 ? "orange" : "neutral"}
-        />
+        <div className={compact ? "col-span-2" : undefined}>
+          <SummaryRow
+            icon={CreditCard}
+            label={labels.memberships}
+            value={String(data.membershipsRenewed)}
+            accent={data.membershipsRenewed > 0 ? "orange" : "neutral"}
+          />
+        </div>
       </div>
     </section>
   );

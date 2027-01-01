@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CalendarX2, CheckCircle2 } from "lucide-react";
+import { CalendarPlus, CalendarX2, CheckCircle2, RotateCcw } from "lucide-react";
 import { cn, formatTime, formatWeekdayShort, formatShortDay } from "@/lib/utils";
 import {
   getClassDates,
@@ -83,6 +83,8 @@ interface WeeklyCalendarProps {
   adminViewMode?: AdminClassesViewMode;
   adminSearch?: string;
   adminCoachFilter?: string;
+  onCreateClass?: (date: string) => void;
+  onResetAdminFilters?: () => void;
   /** Lighter mobile layout for socio booking home */
   socioCompact?: boolean;
 }
@@ -111,6 +113,8 @@ export function WeeklyCalendar({
   adminViewMode = "cards",
   adminSearch = "",
   adminCoachFilter = "all",
+  onCreateClass,
+  onResetAdminFilters,
   socioCompact = false,
 }: WeeklyCalendarProps) {
   const t = useTranslations("classes");
@@ -156,6 +160,7 @@ export function WeeklyCalendar({
     [displayClases]
   );
   const [selected, setSelected] = useState(today);
+  const [quickDate, setQuickDate] = useState(today);
 
   const clasesById = useMemo(
     () =>
@@ -774,21 +779,106 @@ export function WeeklyCalendar({
       )}
 
       {daysWithClasses.length === 0 || dayClases.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-8 text-center space-y-3">
-          <CalendarX2 className="mx-auto h-9 w-9 text-muted-foreground/45" aria-hidden />
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-7 text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
+            <CalendarX2
+              className="h-6 w-6 text-muted-foreground/70"
+              aria-hidden
+            />
+          </div>
           <div className="space-y-1">
-            <p className="text-sm text-foreground/90 font-semibold">
+            <p className="text-sm text-foreground/95 font-semibold">
               {isAdmin ? t("adminNoClassesDay") : t("noClasses")}
             </p>
-            {!isAdmin && (
-              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
-                {daysWithClasses.length > 0
+            <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+              {isAdmin
+                ? t("adminEmptyDesc")
+                : daysWithClasses.length > 0
                   ? t("tryAnotherDay")
                   : t("noUpcomingClassesHint")}
-              </p>
-            )}
+            </p>
           </div>
-          {!isAdmin &&
+          {isAdmin ? (
+            <div className="flex flex-col items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {onCreateClass && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="min-h-11 rounded-xl px-4 font-semibold gap-1.5"
+                    onClick={() =>
+                      onCreateClass(
+                        daysWithClasses.length === 0 ? quickDate : selected
+                      )
+                    }
+                  >
+                    <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden />
+                    {t("create")}
+                  </Button>
+                )}
+                {onResetAdminFilters && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="min-h-11 rounded-xl border-white/15 bg-white/[0.03] px-3.5 font-medium gap-1.5"
+                    onClick={onResetAdminFilters}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    {t("resetFilters")}
+                  </Button>
+                )}
+                {(() => {
+                  const nextAvailable =
+                    daysWithClasses.find((ds) => ds > selected) ??
+                    daysWithClasses.find((ds) => ds !== selected);
+                  if (!nextAvailable) return null;
+                  return (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="min-h-11 rounded-xl border-white/15 bg-white/[0.03] px-3.5 font-medium"
+                      onClick={() => {
+                        setSelected(nextAvailable);
+                        setQuickDate(nextAvailable);
+                        onDayChange?.(nextAvailable);
+                      }}
+                    >
+                      {t("viewNextAvailableDay")}
+                    </Button>
+                  );
+                })()}
+              </div>
+              <div className="flex items-center justify-center gap-2 w-full max-w-[240px]">
+                <label
+                  htmlFor="admin-quick-date"
+                  className="text-xs text-muted-foreground whitespace-nowrap"
+                >
+                  {t("quickDateLabel")}
+                </label>
+                <input
+                  id="admin-quick-date"
+                  type="date"
+                  lang={locale}
+                  value={daysWithClasses.length === 0 ? quickDate : selected}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+                    if (!nextDate) return;
+                    setQuickDate(nextDate);
+                    if (
+                      daysWithClasses.length === 0 ||
+                      daysWithClasses.includes(nextDate)
+                    ) {
+                      setSelected(nextDate);
+                      onDayChange?.(nextDate);
+                    }
+                  }}
+                  className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-background/80 px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </div>
+            </div>
+          ) : (
             (() => {
               const nextAvailable =
                 daysWithClasses.find((ds) => ds > selected) ??
@@ -809,7 +899,8 @@ export function WeeklyCalendar({
                   {t("viewNextAvailableDay")}
                 </Button>
               );
-            })()}
+            })()
+          )}
         </div>
       ) : isAdmin ? (
         <div className="space-y-5">

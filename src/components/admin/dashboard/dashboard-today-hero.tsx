@@ -24,33 +24,37 @@ function HeroMetric({
   return (
     <div
       className={cn(
-        "rounded-xl px-3 py-3.5 sm:px-4 sm:py-4",
-        "bg-white/[0.03] backdrop-blur-sm",
-        accent === "red" && "ring-1 ring-red-500/20",
-        accent === "orange" && "ring-1 ring-orange-500/20",
-        accent === "green" && "ring-1 ring-green-500/15"
+        "flex flex-col justify-between rounded-2xl border px-3.5 py-3.5 sm:px-4 sm:py-4 bg-card/50",
+        accent === "red" && "border-red-500/25 bg-red-500/[0.04]",
+        accent === "orange" && "border-orange-500/25 bg-orange-500/[0.04]",
+        accent === "green" && "border-emerald-500/20 bg-emerald-500/[0.03]",
+        accent === "neutral" && "border-white/10"
       )}
     >
-      <Icon
-        className={cn(
-          "h-4 w-4 mb-2",
-          accent === "green" && "text-green-400",
-          accent === "red" && "text-red-400",
-          accent === "orange" && "text-orange-400",
-          accent === "neutral" && "text-muted-foreground"
-        )}
-      />
-      <p className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight leading-none">
-        {value}
-      </p>
-      <p className="text-xs text-muted-foreground mt-1.5 font-medium leading-snug">
-        {label}
-      </p>
-      {hint ? (
-        <p className="text-[11px] text-muted-foreground/80 mt-1 leading-snug">
-          {hint}
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <p className="text-[11px] text-muted-foreground font-semibold leading-snug truncate">
+          {label}
         </p>
-      ) : null}
+        <Icon
+          className={cn(
+            "h-4 w-4 shrink-0",
+            accent === "green" && "text-emerald-400",
+            accent === "red" && "text-red-400",
+            accent === "orange" && "text-orange-400",
+            accent === "neutral" && "text-muted-foreground"
+          )}
+        />
+      </div>
+      <div>
+        <p className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight leading-none">
+          {value}
+        </p>
+        {hint ? (
+          <p className="text-[11px] text-muted-foreground/85 mt-1.5 leading-snug line-clamp-2">
+            {hint}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

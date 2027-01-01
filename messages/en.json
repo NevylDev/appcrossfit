@@ -171,8 +171,15 @@
       "membership": "Plan",
       "myProgress": "Progress",
       "legacy": "Legacy",
-      "profile": "Profile"
-    }
+      "profile": "Profile",
+      "dashboard": "Home",
+      "users": "Attention",
+      "classes": "Classes",
+      "more": "More",
+      "athletes": "Athletes"
+    },
+    "menuTitle": "Menu",
+    "mainNavAria": "Main navigation"
   },
   "myAthletes": {
     "title": "My athletes",
@@ -619,6 +626,9 @@
     "tryAnotherDay": "Try another day of the week",
     "viewNextAvailableDay": "Go to next day with classes",
     "noUpcomingClassesHint": "When your box publishes upcoming classes they will show up here.",
+    "adminEmptyDesc": "Schedule a new class or pick another date on the calendar.",
+    "quickDateLabel": "Jump to date",
+    "resetFilters": "Reset filters",
     "deleteClass": "Delete class",
     "deleteClassConfirm": "Delete {name} on {date}?",
     "deleteClassWarning": "Members are enrolled. Their bookings will be removed.",
@@ -862,7 +872,12 @@
     "boxOwnerProfileDesc": "Update your box logo and your community description.",
     "boxPhoto": "Box logo",
     "boxPhotoPlaceholder": "Your box logo",
-    "boxPhotoHint": "Shown in ranking, cards, and your athletes' app.",
+    "boxPhotoHint": "Square 1:1 format — shown in ranking, cards, and your athletes' app.",
+    "boxPhotoSelect": "Choose logo",
+    "boxPhotoChange": "Change logo",
+    "boxPhotoRatioBadge": "1:1 logo",
+    "boxPhotoCircularPreview": "Avatar preview",
+    "addPhoneCta": "+ Phone",
     "boxBioPlaceholder": "E.g. We want to be the best CrossFit box in the area and grow our community.",
     "boxBio": "Box description",
     "boxBioHint": "Describe your box vision for your team and members.",
@@ -1060,12 +1075,19 @@
       "periodInvalid": "The selected period is not valid.",
       "rangeTooLong": "The range cannot exceed {max} days.",
       "rangeInverted": "The end date cannot be earlier than the start date.",
-      "rangeFuture": "Future dates are not allowed."
+      "rangeFuture": "Future dates are not allowed.",
+      "expand": "Configure",
+      "collapse": "Hide"
     },
     "charts": {
       "title": "Trends and demand",
       "subtitle": "Attendance evolution and busiest time slots",
-      "viewStats": "View full analysis"
+      "viewStats": "View full analysis",
+      "emptyTrendTitle": "No attendance logged yet",
+      "emptyTrendDesc": "Once you mark attendance in classes, your weekly trend will appear here.",
+      "emptyDemandTitle": "No time-slot demand yet",
+      "emptyDemandDesc": "Schedule classes and open bookings to spot your peak hours.",
+      "createClassCta": "Create class"
     },
     "performance": {
       "title": "Box performance",

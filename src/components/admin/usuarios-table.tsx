@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Phone, Search, UserPlus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
@@ -85,14 +85,40 @@ function StatusBadge({
 
 const KPI_VIEWS: Array<{
   view: UsuariosInboxView;
-  key: "total" | "active" | "expiring" | "expired" | "inactive";
+  key: "total" | "active" | "expired" | "expiring" | "inactive";
   accent: string;
+  mobileSpan: string;
 }> = [
-  { view: "all", key: "total", accent: "border-white/10" },
-  { view: "active", key: "active", accent: "border-emerald-500/30" },
-  { view: "membership_expiring", key: "expiring", accent: "border-amber-500/30" },
-  { view: "membership_expired", key: "expired", accent: "border-red-500/30" },
-  { view: "inactive", key: "inactive", accent: "border-zinc-500/30" },
+  {
+    view: "all",
+    key: "total",
+    accent: "border-white/10",
+    mobileSpan: "col-span-2 lg:col-span-1",
+  },
+  {
+    view: "active",
+    key: "active",
+    accent: "border-emerald-500/30",
+    mobileSpan: "col-span-2 lg:col-span-1",
+  },
+  {
+    view: "membership_expired",
+    key: "expired",
+    accent: "border-red-500/30",
+    mobileSpan: "col-span-2 lg:col-span-1",
+  },
+  {
+    view: "membership_expiring",
+    key: "expiring",
+    accent: "border-amber-500/30",
+    mobileSpan: "col-span-3 lg:col-span-1",
+  },
+  {
+    view: "inactive",
+    key: "inactive",
+    accent: "border-zinc-500/30",
+    mobileSpan: "col-span-3 lg:col-span-1",
+  },
 ];
 
 export function UsuariosTable({
@@ -278,9 +304,9 @@ export function UsuariosTable({
   };
 
   return (
-    <div className="space-y-5">
-      {/* KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    <div className="space-y-4">
+      {/* KPIs: 3 + 2 bento simétrico en móvil, 5 columnas en desktop */}
+      <div className="grid grid-cols-6 lg:grid-cols-5 gap-2 sm:gap-3">
         {KPI_VIEWS.map((kpi) => {
           const selected = view === kpi.view;
           return (
@@ -289,17 +315,18 @@ export function UsuariosTable({
               type="button"
               onClick={() => onViewChange(kpi.view)}
               className={cn(
-                "rounded-2xl border bg-card/40 px-4 py-3.5 text-left transition-colors min-h-[88px]",
+                "flex flex-col justify-between rounded-2xl border bg-card/50 px-3 py-3 text-left transition-colors min-h-[76px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 kpi.accent,
+                kpi.mobileSpan,
                 selected
-                  ? "ring-1 ring-orange-500/50 bg-orange-500/5"
+                  ? "ring-1 ring-orange-500/50 bg-orange-500/10"
                   : "hover:bg-white/[0.03]"
               )}
             >
-              <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">
+              <p className="text-[10px] sm:text-[11px] uppercase tracking-wide text-muted-foreground font-semibold leading-tight truncate">
                 {tinbox(`kpis.${kpi.key}`)}
               </p>
-              <p className="mt-2 text-2xl font-black tabular-nums text-foreground">
+              <p className="mt-2 text-2xl font-black tabular-nums leading-none text-foreground">
                 {kpiValue(kpi.key)}
               </p>
             </button>
@@ -309,11 +336,11 @@ export function UsuariosTable({
 
       {/* Prioridades de hoy */}
       {priorityItems.length > 0 ? (
-        <section className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] px-4 py-4 space-y-2.5">
-          <h2 className="text-sm font-bold text-amber-200">
+        <section className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] px-4 py-3.5 space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-amber-200">
             {tinbox("priorities.title")}
           </h2>
-          <ul className="space-y-2">
+          <ul className="space-y-1">
             {priorityItems.map((item) => {
               const selected = view === item.view;
               return (
@@ -322,10 +349,10 @@ export function UsuariosTable({
                   type="button"
                   onClick={() => onViewChange(item.view)}
                   className={cn(
-                    "text-sm transition-colors text-left w-full rounded-lg px-2 py-1.5 -mx-2",
+                    "min-h-10 text-xs sm:text-sm transition-colors text-left w-full rounded-xl px-2.5 py-2 -mx-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     selected
-                      ? "bg-amber-500/10 text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "bg-amber-500/12 text-foreground font-medium"
+                      : "text-muted-foreground hover:bg-white/[0.03] hover:text-foreground"
                   )}
                 >
                   <span className="text-amber-400/90 mr-1.5" aria-hidden>
@@ -341,16 +368,22 @@ export function UsuariosTable({
       ) : null}
 
       {/* Search + create */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <form onSubmit={onSearchSubmit} className="flex gap-2 w-full sm:max-w-md">
-          <Input
-            placeholder={tinbox("searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full min-h-11 text-base"
-            aria-label={tinbox("searchPlaceholder")}
-          />
-          <Button type="submit" variant="secondary" className="min-h-11 shrink-0">
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              placeholder={tinbox("searchPlaceholder")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full min-h-11 rounded-xl pl-9 text-base sm:text-sm"
+              aria-label={tinbox("searchPlaceholder")}
+            />
+          </div>
+          <Button type="submit" variant="secondary" className="min-h-11 rounded-xl shrink-0">
             {tc("search")}
           </Button>
         </form>
@@ -362,7 +395,10 @@ export function UsuariosTable({
           }}
         >
           <DialogTrigger asChild>
-            <Button className="min-h-11">{t("createUser")}</Button>
+            <Button className="min-h-11 rounded-xl font-semibold gap-1.5">
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden />
+              {t("createUser")}
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -569,19 +605,29 @@ export function UsuariosTable({
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <WhatsAppReminderButton
-                  phone={u.telefono}
-                  nombre={u.nombre_completo}
-                  fechaFin={u.fechaFin}
-                  locale={locale}
-                  type={u.whatsappType}
-                  boxName={boxName}
-                  athleteId={u.id}
-                  compact
-                />
-                <Link href={profileHref(u.id)} className="flex-1">
-                  <Button variant="outline" className="w-full min-h-11">
+              <div className="flex items-center gap-2 pt-1">
+                {u.telefono?.trim() ? (
+                  <WhatsAppReminderButton
+                    phone={u.telefono}
+                    nombre={u.nombre_completo}
+                    fechaFin={u.fechaFin}
+                    locale={locale}
+                    type={u.whatsappType}
+                    boxName={boxName}
+                    athleteId={u.id}
+                    compact
+                  />
+                ) : (
+                  <Link
+                    href={profileHref(u.id)}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-orange-300 hover:border-orange-500/35 hover:bg-orange-500/10 transition-colors"
+                  >
+                    <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span>{t("addPhoneCta")}</span>
+                  </Link>
+                )}
+                <Link href={profileHref(u.id)} className="flex-1 min-w-0">
+                  <Button variant="outline" className="w-full min-h-11 rounded-xl">
                     {tinbox("openProfile")}
                   </Button>
                 </Link>

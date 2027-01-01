@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { WhatsAppReminderButton } from "@/components/admin/whatsapp-reminder-button";
 import type { AttentionCase } from "@/lib/retention/attention-cases";
@@ -70,19 +70,23 @@ function AttentionCaseRow({
   };
 }) {
   const tReasons = useTranslations("adminDashboard.attention.reasons");
+  const ta = useTranslations("admin");
   const primaryReason = item.reasons.find((r) => r !== "new_athlete");
+  const hasPhone = Boolean(item.telefono?.trim());
 
   return (
-    <div className="flex items-center gap-2.5 rounded-xl bg-black/20 border border-white/10 px-2.5 py-2 min-h-14">
-      <Avatar className="h-9 w-9 shrink-0">
+    <div className="flex items-center gap-2.5 rounded-xl bg-black/25 border border-white/10 px-3 py-2.5 min-h-14">
+      <Avatar className="h-9 w-9 shrink-0 ring-1 ring-white/10">
         {item.fotoUrl ? <AvatarImage src={item.fotoUrl} alt="" /> : null}
-        <AvatarFallback className="text-xs">{initials(item.nombre)}</AvatarFallback>
+        <AvatarFallback className="text-xs font-semibold bg-white/5">
+          {initials(item.nombre)}
+        </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <Link
             href={`/admin/usuarios/${item.profileId}`}
-            className="font-semibold text-sm truncate hover:underline"
+            className="font-semibold text-sm truncate hover:underline max-w-full"
           >
             {item.nombre}
           </Link>
@@ -97,15 +101,25 @@ function AttentionCaseRow({
           </p>
         ) : null}
       </div>
-      <WhatsAppReminderButton
-        phone={item.telefono}
-        nombre={item.nombre}
-        fechaFin={item.fechaFin}
-        locale={locale}
-        type={item.whatsappType}
-        boxName={boxName}
-        compact
-      />
+      {hasPhone ? (
+        <WhatsAppReminderButton
+          phone={item.telefono}
+          nombre={item.nombre}
+          fechaFin={item.fechaFin}
+          locale={locale}
+          type={item.whatsappType}
+          boxName={boxName}
+          compact
+        />
+      ) : (
+        <Link
+          href={`/admin/usuarios/${item.profileId}`}
+          className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold text-orange-300 hover:border-orange-500/35 hover:bg-orange-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>{ta("addPhoneCta")}</span>
+        </Link>
+      )}
       <Link
         href={`/admin/usuarios/${item.profileId}`}
         className="hidden sm:inline-flex min-h-11 items-center text-xs font-medium text-orange-400 hover:text-orange-300 shrink-0 px-1"
@@ -223,38 +237,38 @@ export function DashboardAttentionCenter({
       </div>
 
       {followUpSummary ? (
-        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <div className="grid grid-cols-3 gap-2">
           <Link
             href={USUARIOS_DEEP_LINKS.neverContacted}
-            className="min-h-11 inline-flex items-center gap-1.5 hover:underline"
+            className="flex min-h-14 flex-col justify-between rounded-xl border border-white/10 bg-black/25 px-2.5 py-2 hover:border-orange-500/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="text-muted-foreground">
-              {labels.followUpNeverContacted}
-            </span>
-            <span className="tabular-nums font-semibold">
+            <span className="text-lg font-black tabular-nums leading-none text-foreground">
               {followUpSummary.neverContactedAttention}
+            </span>
+            <span className="text-[10px] text-muted-foreground leading-tight mt-1 line-clamp-2">
+              {labels.followUpNeverContacted}
             </span>
           </Link>
           <Link
             href={USUARIOS_DEEP_LINKS.followUpOverdue}
-            className="min-h-11 inline-flex items-center gap-1.5 hover:underline"
+            className="flex min-h-14 flex-col justify-between rounded-xl border border-white/10 bg-black/25 px-2.5 py-2 hover:border-red-500/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="text-muted-foreground">
-              {labels.followUpOverdue}
-            </span>
-            <span className="tabular-nums font-semibold text-red-400">
+            <span className="text-lg font-black tabular-nums leading-none text-red-400">
               {followUpSummary.followUpOverdue}
+            </span>
+            <span className="text-[10px] text-muted-foreground leading-tight mt-1 line-clamp-2">
+              {labels.followUpOverdue}
             </span>
           </Link>
           <Link
             href={USUARIOS_DEEP_LINKS.followUpToday}
-            className="min-h-11 inline-flex items-center gap-1.5 hover:underline"
+            className="flex min-h-14 flex-col justify-between rounded-xl border border-white/10 bg-black/25 px-2.5 py-2 hover:border-orange-500/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="text-muted-foreground">
-              {labels.followUpToday}
-            </span>
-            <span className="tabular-nums font-semibold text-orange-400">
+            <span className="text-lg font-black tabular-nums leading-none text-orange-400">
               {followUpSummary.followUpToday}
+            </span>
+            <span className="text-[10px] text-muted-foreground leading-tight mt-1 line-clamp-2">
+              {labels.followUpToday}
             </span>
           </Link>
         </div>
@@ -412,19 +426,19 @@ export function DashboardRetentionCases({
   const remaining = Math.max(0, total - cases.length);
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+    <section className="rounded-2xl border border-white/10 bg-card/50 p-4 sm:p-5 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground truncate">
             {labels.title}
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
+          <span className="shrink-0 rounded-full bg-orange-500/15 px-2 py-0.5 text-[11px] font-bold tabular-nums text-orange-300">
             {total}
-          </p>
+          </span>
         </div>
         <Link
           href={USUARIOS_DEEP_LINKS.inactive}
-          className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-orange-400 hover:text-orange-300 shrink-0"
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-orange-400 hover:text-orange-300 shrink-0"
         >
           {labels.seeInbox}
           <ArrowRight className="h-3 w-3" />

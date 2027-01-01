@@ -16,9 +16,14 @@ interface PhotoUploadInputProps {
   onChange: (file: File | null) => void;
   initialPreview?: string | null;
   className?: string;
+  shape?: "portrait" | "square";
   copy?: {
     placeholder?: string;
     cropHint?: string;
+    selectLabel?: string;
+    changeLabel?: string;
+    ratioBadge?: string;
+    circularPreviewLabel?: string;
   };
 }
 
@@ -34,6 +39,7 @@ export function PhotoUploadInput({
   onChange,
   initialPreview = null,
   className,
+  shape = "portrait",
   copy,
 }: PhotoUploadInputProps) {
   const t = useTranslations("auth");
@@ -96,6 +102,7 @@ export function PhotoUploadInput({
     }
   };
 
+  const isSquare = shape === "square";
   const hasSavedPhoto = Boolean(preview);
   const hasNewSelection = Boolean(fileName || (preview && preview !== initialPreview));
 
@@ -103,28 +110,66 @@ export function PhotoUploadInput({
     <div className={cn("space-y-3.5 pt-2", className)}>
       <div
         className={cn(
-          profilePhotoFrameClass,
-          "mx-auto aspect-[4/5] w-full max-w-[152px]"
+          isSquare && preview
+            ? "flex items-center justify-center gap-4"
+            : "flex justify-center"
         )}
       >
-        {preview ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt="" className={profilePhotoImageClass} />
-            <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-sm">
-              {t("photoRatioBadge")}
-            </span>
-          </>
-        ) : processing ? (
-          <div className="flex h-full min-h-[190px] items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-orange-400" />
-          </div>
-        ) : (
-          <div className="flex h-full min-h-[190px] flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground">
-            <Camera className="h-8 w-8 opacity-70" />
-            <span className="text-xs leading-snug">
-              {copy?.placeholder ?? t("photoPlaceholder")}
-            </span>
+        <div
+          className={cn(
+            profilePhotoFrameClass,
+            isSquare
+              ? "aspect-square w-full max-w-[136px] sm:max-w-[144px] rounded-2xl shrink-0"
+              : "aspect-[4/5] w-full max-w-[152px]"
+          )}
+        >
+          {preview ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={preview} alt="" className={profilePhotoImageClass} />
+              <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                {copy?.ratioBadge ?? t("photoRatioBadge")}
+              </span>
+            </>
+          ) : processing ? (
+            <div
+              className={cn(
+                "flex h-full items-center justify-center",
+                isSquare ? "min-h-[136px]" : "min-h-[190px]"
+              )}
+            >
+              <Loader2 className="h-8 w-8 animate-spin text-orange-400" />
+            </div>
+          ) : (
+            <div
+              className={cn(
+                "flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground",
+                isSquare ? "min-h-[136px]" : "min-h-[190px]"
+              )}
+            >
+              <Camera className="h-8 w-8 opacity-70" />
+              <span className="text-xs leading-snug">
+                {copy?.placeholder ?? t("photoPlaceholder")}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {isSquare && preview && (
+          <div className="flex flex-col items-center gap-1.5 shrink-0">
+            <div className="h-14 w-14 overflow-hidden rounded-full border border-white/15 bg-black/40 ring-1 ring-white/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={preview}
+                alt=""
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+            {copy?.circularPreviewLabel && (
+              <span className="text-[11px] font-medium text-muted-foreground text-center leading-tight max-w-[92px]">
+                {copy.circularPreviewLabel}
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -155,8 +200,8 @@ export function PhotoUploadInput({
             {processing
               ? t("photoProcessing")
               : hasSavedPhoto
-                ? t("changePhoto")
-                : t("selectPhoto")}
+                ? (copy?.changeLabel ?? t("changePhoto"))
+                : (copy?.selectLabel ?? t("selectPhoto"))}
           </Button>
           {hasNewSelection && (
             <Button
