@@ -99,10 +99,14 @@ export default async function AdminRankingPage({
       title={tn("ranking")}
       description={t("adminSubtitle")}
     >
-      <div className="space-y-8">
+      <div className="space-y-5 md:space-y-7">
         <div>
-          <h1 className="text-3xl font-black brand-text">{tn("ranking")}</h1>
-          <p className="text-muted-foreground mt-1">{t("adminSubtitle")}</p>
+          <h1 className="hidden md:block text-2xl md:text-3xl font-black brand-text">
+            {tn("ranking")}
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground md:mt-1">
+            {t("adminSubtitle")}
+          </p>
         </div>
 
         <AdminRankingTabs

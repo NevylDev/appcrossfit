@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, KeyRound } from "lucide-react";
+import { KeyRound, Mail, Pencil, Phone, Search, UserCog, UserPlus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +18,15 @@ import { Label } from "@/components/ui/label";
 import type { CoachWithEmail } from "@/lib/queries/coaches";
 import { useRouter } from "@/i18n/routing";
 import { DeleteSocioDialog } from "@/components/admin/delete-socio-dialog";
+
+function coachInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 interface Credentials {
   email: string;
@@ -175,16 +185,31 @@ export function CoachesAdmin({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row gap-3 justify-between">
-        <Input
-          placeholder={tc("search")}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-sm"
-        />
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3 w-full sm:max-w-md">
+          <div className="relative flex-1 min-w-0">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              placeholder={t("coachesSearchPlaceholder")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full min-h-11 rounded-xl pl-9 text-base sm:text-sm"
+              aria-label={t("coachesSearchPlaceholder")}
+            />
+          </div>
+          <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
+            {t("coachesCount", { count: filtered.length })}
+          </span>
+        </div>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>
-            <Button>{t("createCoach")}</Button>
+            <Button className="min-h-11 rounded-xl font-semibold gap-1.5 w-full sm:w-auto">
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden />
+              {t("createCoach")}
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -192,28 +217,31 @@ export function CoachesAdmin({
             </DialogHeader>
             <p className="text-sm text-muted-foreground">{t("createCoachDesc")}</p>
             <div className="space-y-3">
-              <div>
+              <div className="space-y-1.5">
                 <Label>{ta("fullName")}</Label>
                 <Input
+                  className="min-h-11 rounded-xl"
                   value={createForm.nombre}
                   onChange={(e) =>
                     setCreateForm({ ...createForm, nombre: e.target.value })
                   }
                 />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>{ta("email")}</Label>
                 <Input
                   type="email"
+                  className="min-h-11 rounded-xl"
                   value={createForm.email}
                   onChange={(e) =>
                     setCreateForm({ ...createForm, email: e.target.value })
                   }
                 />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>{ta("password")}</Label>
                 <PasswordInput
+                  className="min-h-11 rounded-xl"
                   value={createForm.password}
                   onChange={(e) =>
                     setCreateForm({ ...createForm, password: e.target.value })
@@ -221,9 +249,11 @@ export function CoachesAdmin({
                   minLength={6}
                 />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>{ta("phone")}</Label>
                 <Input
+                  type="tel"
+                  className="min-h-11 rounded-xl"
                   value={createForm.telefono}
                   onChange={(e) =>
                     setCreateForm({ ...createForm, telefono: e.target.value })
@@ -241,7 +271,7 @@ export function CoachesAdmin({
                   !createForm.email ||
                   !createForm.password
                 }
-                className="w-full"
+                className="w-full min-h-11 rounded-xl font-semibold"
               >
                 {creating ? tc("loading") : t("createCoach")}
               </Button>
@@ -250,67 +280,188 @@ export function CoachesAdmin({
         </Dialog>
       </div>
 
-      <div className="rounded-xl border border-white/5 overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
-          <thead className="bg-secondary/50">
-            <tr>
-              <th className="text-left p-3 font-semibold">{ta("fullName")}</th>
-              <th className="text-left p-3 font-semibold">{ta("email")}</th>
-              <th className="text-left p-3 font-semibold hidden md:table-cell">
-                {ta("phone")}
-              </th>
-              <th className="text-right p-3 font-semibold">{tc("actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="p-6 text-center text-muted-foreground">
-                  {tc("noData")}
-                </td>
-              </tr>
-            ) : (
-              filtered.map((c) => (
-                <tr
-                  key={c.id}
-                  className="border-t border-white/5 hover:bg-white/[0.02]"
-                >
-                  <td className="p-3 font-medium">{c.nombre_completo}</td>
-                  <td className="p-3 text-muted-foreground">{c.email ?? "—"}</td>
-                  <td className="p-3 hidden md:table-cell text-muted-foreground">
-                    {c.telefono ?? "—"}
-                  </td>
-                  <td className="p-3">
-                    <div className="flex justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(c)}
-                        title={tc("edit")}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openCredentials(c)}
-                        title={t("viewCredentials")}
-                      >
-                        <KeyRound className="h-4 w-4" />
-                      </Button>
-                      <DeleteSocioDialog
-                        userId={c.user_id}
-                        nombre={c.nombre_completo}
-                        targetRol="coach"
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-12 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
+            <UserCog className="h-6 w-6 text-muted-foreground/75" aria-hidden />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold">
+              {search ? tc("noData") : t("coachesEmptyTitle")}
+            </p>
+            {!search && (
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                {t("coachesEmptyDesc")}
+              </p>
             )}
-          </tbody>
-        </table>
-      </div>
+          </div>
+          {search ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11 rounded-xl"
+              onClick={() => setSearch("")}
+            >
+              {t("athletesInbox.clearFilters")}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-11 rounded-xl font-semibold gap-1.5"
+              onClick={() => setCreateOpen(true)}
+            >
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden />
+              {t("createCoach")}
+            </Button>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Mobile cards */}
+          <div className="md:hidden space-y-3">
+            {filtered.map((c) => (
+              <article
+                key={c.id}
+                className="rounded-2xl border border-white/10 bg-card/50 p-4 space-y-3"
+              >
+                <div className="flex items-start gap-3">
+                  <Avatar className="h-11 w-11 shrink-0 ring-1 ring-white/10">
+                    {c.foto_url ? (
+                      <AvatarImage src={c.foto_url} alt="" />
+                    ) : null}
+                    <AvatarFallback className="text-xs font-bold">
+                      {coachInitials(c.nombre_completo)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="font-bold text-base truncate">
+                      {c.nombre_completo}
+                    </p>
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                      <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span className="truncate">{c.email ?? "—"}</span>
+                    </p>
+                    {c.telefono && (
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                        <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <span className="truncate tabular-nums">{c.telefono}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 min-h-11 rounded-xl gap-1.5 text-xs font-semibold"
+                    onClick={() => openEdit(c)}
+                  >
+                    <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    {tc("edit")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 min-h-11 rounded-xl gap-1.5 text-xs font-semibold"
+                    onClick={() => openCredentials(c)}
+                  >
+                    <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    {t("viewCredentials")}
+                  </Button>
+                  <DeleteSocioDialog
+                    userId={c.user_id}
+                    nombre={c.nombre_completo}
+                    targetRol="coach"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden md:block rounded-2xl border border-white/10 bg-card/40 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-white/[0.03]">
+                <tr>
+                  <th className="text-left p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                    {ta("fullName")}
+                  </th>
+                  <th className="text-left p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                    {ta("email")}
+                  </th>
+                  <th className="text-left p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                    {ta("phone")}
+                  </th>
+                  <th className="text-right p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                    {tc("actions")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((c) => (
+                  <tr
+                    key={c.id}
+                    className="border-t border-white/5 hover:bg-white/[0.025] transition-colors"
+                  >
+                    <td className="p-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Avatar className="h-9 w-9 shrink-0 ring-1 ring-white/10">
+                          {c.foto_url ? (
+                            <AvatarImage src={c.foto_url} alt="" />
+                          ) : null}
+                          <AvatarFallback className="text-xs font-semibold">
+                            {coachInitials(c.nombre_completo)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-semibold truncate">
+                          {c.nombre_completo}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="p-4 text-muted-foreground">{c.email ?? "—"}</td>
+                    <td className="p-4 text-muted-foreground tabular-nums">
+                      {c.telefono ?? "—"}
+                    </td>
+                    <td className="p-4">
+                      <div className="flex justify-end items-center gap-1.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-9 rounded-xl gap-1.5"
+                          onClick={() => openEdit(c)}
+                          title={tc("edit")}
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden />
+                          {tc("edit")}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-9 rounded-xl gap-1.5"
+                          onClick={() => openCredentials(c)}
+                          title={t("viewCredentials")}
+                        >
+                          <KeyRound className="h-3.5 w-3.5" aria-hidden />
+                          {t("viewCredentials")}
+                        </Button>
+                        <DeleteSocioDialog
+                          userId={c.user_id}
+                          nombre={c.nombre_completo}
+                          targetRol="coach"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {/* Editar coach */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>

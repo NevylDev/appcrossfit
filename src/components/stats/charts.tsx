@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { BarChart3, CalendarPlus } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import {
   Bar,
   BarChart,
@@ -62,19 +64,47 @@ function StatsTooltip({
   );
 }
 
+function ChartEmptyState() {
+  const t = useTranslations("stats");
+  return (
+    <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 bg-black/20 px-4 py-6 text-center">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
+        <BarChart3 className="h-5 w-5 text-muted-foreground/75" aria-hidden />
+      </div>
+      <div className="space-y-1 max-w-xs">
+        <p className="text-sm font-semibold text-foreground/90">
+          {t("emptyTitle")}
+        </p>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {t("emptyDesc")}
+        </p>
+      </div>
+      <Link
+        href="/admin/clases"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-orange-500/30 bg-orange-500/10 px-3.5 text-xs font-semibold text-orange-300 hover:bg-orange-500/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <CalendarPlus className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span>{t("goToClasses")}</span>
+      </Link>
+    </div>
+  );
+}
+
 export function FrequencyChart({
   data,
 }: {
   data: { name: string; frequency: number }[];
 }) {
   const t = useTranslations("stats");
+  const hasData = data.some((d) => d.frequency > 0);
+  if (!hasData) return <ChartEmptyState />;
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={data} layout="vertical" margin={{ left: 20 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+    <ResponsiveContainer width="100%" height={260}>
+      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 4 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
         <XAxis type="number" tick={chartStyle} />
-        <YAxis dataKey="name" type="category" width={60} tick={chartStyle} />
+        <YAxis dataKey="name" type="category" width={72} tick={chartStyle} />
         <Tooltip
           content={(props) => (
             <StatsTooltip
@@ -97,11 +127,13 @@ export function DemandChart({
   data: { slot: string; count: number }[];
 }) {
   const t = useTranslations("stats");
+  const hasData = data.some((d) => d.count > 0);
+  if (!hasData) return <ChartEmptyState />;
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+    <ResponsiveContainer width="100%" height={260}>
+      <BarChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
         <XAxis
           dataKey="slot"
           tick={chartStyle}
@@ -134,6 +166,9 @@ export function TrendChart({
   locale?: string;
 }) {
   const t = useTranslations("stats");
+  const hasData = data.some((d) => d.attendance > 0);
+  if (!hasData) return <ChartEmptyState />;
+
   const loc = locale === "en" ? "en-US" : "es-MX";
 
   const formatWeek = (week: string) =>
@@ -143,9 +178,9 @@ export function TrendChart({
     }).format(new Date(week));
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <LineChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+    <ResponsiveContainer width="100%" height={260}>
+      <LineChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
         <XAxis
           dataKey="week"
           tick={chartStyle}
@@ -182,11 +217,13 @@ export function OccupancyChart({
   data: { name: string; occupancy: number }[];
 }) {
   const t = useTranslations("stats");
+  const hasData = data.some((d) => d.occupancy > 0);
+  if (!hasData) return <ChartEmptyState />;
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+    <ResponsiveContainer width="100%" height={260}>
+      <BarChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
         <XAxis
           dataKey="name"
           tick={chartStyle}

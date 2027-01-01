@@ -26,18 +26,20 @@ export default async function AdminLayout({
       <AdminSidebar
         isCoach={profile.rol === "coach"}
         brandLabel={boxConfig.name}
+        boxLogoUrl={boxConfig.logoUrl}
         showAthronLink={profile.is_super_admin === true}
       />
       <div className="flex flex-1 flex-col min-h-screen min-w-0 w-full">
         <AdminMobileNav
           isCoach={profile.rol === "coach"}
           brandLabel={boxConfig.name}
+          boxLogoUrl={boxConfig.logoUrl}
           showAthronLink={profile.is_super_admin === true}
         />
         <header className="hidden md:flex items-center justify-end border-b border-white/5 px-6 py-3 shrink-0">
           <LanguageSwitcher />
         </header>
-        <main className="flex-1 w-full px-4 pt-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:p-8 md:max-w-6xl md:mx-auto overflow-x-clip">
+        <main className="flex-1 w-full px-4 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pt-7 md:pb-20 md:max-w-6xl md:mx-auto overflow-x-clip">
           <AdminTopBanner locale={locale} today={today} />
           {children}
         </main>

@@ -42,6 +42,7 @@ export function UserDetailClient({
   entitlements,
   progressSummary,
   attendanceMeta,
+  initialOpenContact = false,
 }: {
   user: Profile;
   email: string | null;
@@ -65,6 +66,7 @@ export function UserDetailClient({
     daysSinceAttendance: number | null;
     hasWeekBooking: boolean;
   };
+  initialOpenContact?: boolean;
 }) {
   const t = useTranslations("membership");
   const tm = useTranslations("membership.status");
@@ -73,11 +75,14 @@ export function UserDetailClient({
   const tc = useTranslations("common");
   const tauth = useTranslations("auth");
   const tp = useTranslations("progress");
+  const tmy = useTranslations("myAthletes");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState(initialEmail ?? "");
   const [telefono, setTelefono] = useState(user.telefono ?? "");
-  const [contactOpen, setContactOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(
+    user.rol === "socio" && initialOpenContact
+  );
   const [contactForm, setContactForm] = useState({
     email: initialEmail ?? "",
     telefono: user.telefono ?? "",
@@ -285,10 +290,10 @@ export function UserDetailClient({
       )}
 
       {user.rol === "socio" && (
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-            <div>
-              <CardTitle>{ta("contactInfo")}</CardTitle>
+        <Card className="rounded-2xl border-white/10 bg-card/50">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between space-y-0">
+            <div className="min-w-0">
+              <CardTitle className="text-base">{ta("contactInfo")}</CardTitle>
               <CardDescription>{ta("editContactDesc")}</CardDescription>
             </div>
             <Dialog
@@ -299,7 +304,7 @@ export function UserDetailClient({
               }}
             >
               <DialogTrigger asChild>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" className="min-h-10 rounded-xl shrink-0">
                   {ta("editContact")}
                 </Button>
               </DialogTrigger>
@@ -308,19 +313,22 @@ export function UserDetailClient({
                   <DialogTitle>{ta("editContact")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-3">
-                  <div>
+                  <div className="space-y-1.5">
                     <Label>{tauth("email")}</Label>
                     <Input
                       type="email"
+                      className="min-h-11 rounded-xl"
                       value={contactForm.email}
                       onChange={(e) =>
                         setContactForm({ ...contactForm, email: e.target.value })
                       }
                     />
                   </div>
-                  <div>
+                  <div className="space-y-1.5">
                     <Label>{tauth("phone")}</Label>
                     <Input
+                      type="tel"
+                      className="min-h-11 rounded-xl"
                       value={contactForm.telefono}
                       onChange={(e) =>
                         setContactForm({
@@ -336,7 +344,7 @@ export function UserDetailClient({
                   <Button
                     onClick={saveContact}
                     disabled={loading || !contactForm.email.trim()}
-                    className="w-full"
+                    className="w-full min-h-11 rounded-xl font-semibold"
                   >
                     {loading ? tc("loading") : tc("save")}
                   </Button>
@@ -345,13 +353,13 @@ export function UserDetailClient({
             </Dialog>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 text-sm">
-            <div>
-              <p className="text-muted-foreground">{tauth("email")}</p>
-              <p className="font-medium">{email || "—"}</p>
+            <div className="rounded-xl border border-white/5 bg-black/20 px-3.5 py-2.5 min-w-0">
+              <p className="text-xs text-muted-foreground">{tauth("email")}</p>
+              <p className="font-medium truncate mt-0.5">{email || "—"}</p>
             </div>
-            <div>
-              <p className="text-muted-foreground">{tauth("phone")}</p>
-              <p className="font-medium">{telefono || "—"}</p>
+            <div className="rounded-xl border border-white/5 bg-black/20 px-3.5 py-2.5 min-w-0">
+              <p className="text-xs text-muted-foreground">{tauth("phone")}</p>
+              <p className="font-medium truncate mt-0.5">{telefono || "—"}</p>
             </div>
           </CardContent>
         </Card>
@@ -366,12 +374,12 @@ export function UserDetailClient({
         />
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">{ta("attendanceCount")}</p>
-            <p className="text-2xl font-black tabular-nums">{attended}</p>
-            <p className="text-xs text-muted-foreground mt-1">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Card className="rounded-2xl border-white/10 bg-card/50">
+          <CardContent className="p-4">
+            <p className="text-xs text-muted-foreground">{ta("attendanceCount")}</p>
+            <p className="mt-1.5 text-2xl font-black tabular-nums">{attended}</p>
+            <p className="text-[11px] text-muted-foreground mt-1 truncate">
               {attendanceMeta?.daysSinceAttendance != null
                 ? tinbox("daysSince", {
                     days: attendanceMeta.daysSinceAttendance,
@@ -380,31 +388,31 @@ export function UserDetailClient({
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">{ta("noShowCount")}</p>
-            <p className="text-2xl font-black tabular-nums">{noShow}</p>
+        <Card className="rounded-2xl border-white/10 bg-card/50">
+          <CardContent className="p-4">
+            <p className="text-xs text-muted-foreground">{ta("noShowCount")}</p>
+            <p className="mt-1.5 text-2xl font-black tabular-nums">{noShow}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">{ta("upcomingBookings")}</p>
-            <p className="text-2xl font-black tabular-nums">{upcoming}</p>
-            <p className="text-xs text-muted-foreground mt-1">
+        <Card className="rounded-2xl border-white/10 bg-card/50">
+          <CardContent className="p-4">
+            <p className="text-xs text-muted-foreground">{ta("upcomingBookings")}</p>
+            <p className="mt-1.5 text-2xl font-black tabular-nums">{upcoming}</p>
+            <p className="text-[11px] text-muted-foreground mt-1 truncate">
               {attendanceMeta?.hasWeekBooking
                 ? tinbox("expediente.hasWeekBooking")
                 : tinbox("expediente.noWeekBooking")}
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">{t("currentPlan")}</p>
-            <p className="text-lg font-bold">
+        <Card className="rounded-2xl border-white/10 bg-card/50">
+          <CardContent className="p-4">
+            <p className="text-xs text-muted-foreground">{t("currentPlan")}</p>
+            <p className="mt-1 text-base font-bold truncate">
               {current?.plan?.nombre ?? t("noMembership")}
             </p>
             {current && (
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">
                 {t("expires")}: {formatDate(current.fecha_fin, locale)}
               </p>
             )}
@@ -421,23 +429,23 @@ export function UserDetailClient({
       </div>
 
       {progressSummary ? (
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+        <Card className="rounded-2xl border-white/10 bg-card/50">
+          <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between space-y-0">
             <div>
-              <CardTitle>{tinbox("expediente.progressTitle")}</CardTitle>
+              <CardTitle className="text-base">{tinbox("expediente.progressTitle")}</CardTitle>
               <CardDescription>
                 {tinbox("expediente.progressDesc")}
               </CardDescription>
             </div>
             <Link
               href={progressSummary.misAtletasHref}
-              className="text-xs font-medium text-orange-400 hover:text-orange-300 min-h-11 inline-flex items-center"
+              className="text-xs font-semibold text-orange-400 hover:text-orange-300 min-h-10 inline-flex items-center shrink-0"
             >
               {tinbox("expediente.viewMisAtletas")}
             </Link>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="rounded-xl border border-white/5 bg-black/20 p-3.5">
               <p className="text-xs font-semibold text-muted-foreground mb-2">
                 {tinbox("expediente.recentPrs")}
               </p>
@@ -448,9 +456,9 @@ export function UserDetailClient({
               ) : (
                 <ul className="space-y-1.5">
                   {progressSummary.recentPrs.map((p, idx) => (
-                    <li key={`${p.ejercicio}-${idx}`} className="text-sm">
-                      {tp(`exercises.${p.ejercicio}` as never)} ·{" "}
-                      <span className="tabular-nums font-medium">
+                    <li key={`${p.ejercicio}-${idx}`} className="text-sm flex items-center justify-between gap-2">
+                      <span className="truncate">{tp(`exercises.${p.ejercicio}` as never)}</span>
+                      <span className="tabular-nums font-semibold text-orange-300 shrink-0">
                         {p.valor} {p.unidad}
                       </span>
                     </li>
@@ -458,7 +466,7 @@ export function UserDetailClient({
                 </ul>
               )}
             </div>
-            <div>
+            <div className="rounded-xl border border-white/5 bg-black/20 p-3.5">
               <p className="text-xs font-semibold text-muted-foreground mb-2">
                 {tinbox("expediente.recentSkills")}
               </p>
@@ -469,8 +477,18 @@ export function UserDetailClient({
               ) : (
                 <ul className="space-y-1.5">
                   {progressSummary.recentSkills.map((s) => (
-                    <li key={`${s.skill}-${s.estado}`} className="text-sm">
-                      {tp(`skills.${s.skill}` as never)} · {s.estado}
+                    <li key={`${s.skill}-${s.estado}`} className="text-sm flex items-center justify-between gap-2">
+                      <span className="truncate">{tp(`skills.${s.skill}` as never)}</span>
+                      <Badge
+                        variant={s.estado === "dominado" ? "success" : "warning"}
+                        className="text-[10px] shrink-0"
+                      >
+                        {s.estado === "dominado"
+                          ? tmy("dominated")
+                          : s.estado === "logrado"
+                            ? tmy("achieved")
+                            : tmy("inProgress")}
+                      </Badge>
                     </li>
                   ))}
                 </ul>
@@ -480,9 +498,9 @@ export function UserDetailClient({
         </Card>
       ) : null}
 
-      <Card>
+      <Card className="rounded-2xl border-white/10 bg-card/50">
         <CardHeader>
-          <CardTitle>
+          <CardTitle className="text-base">
             {current ? t("manageMembership") : t("assignPlan")}
           </CardTitle>
           <CardDescription>
@@ -505,7 +523,9 @@ export function UserDetailClient({
               }}
             >
               <DialogTrigger asChild>
-                <Button>{t("editMembership")}</Button>
+                <Button className="min-h-11 rounded-xl font-semibold">
+                  {t("editMembership")}
+                </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
@@ -515,10 +535,10 @@ export function UserDetailClient({
                   {t("editMembershipDesc")}
                 </p>
                 <div className="space-y-3">
-                  <div>
+                  <div className="space-y-1.5">
                     <Label>{t("currentPlan")}</Label>
                     <Select value={editPlanId} onValueChange={setEditPlanId}>
-                      <SelectTrigger>
+                      <SelectTrigger className="min-h-11 rounded-xl">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -530,20 +550,22 @@ export function UserDetailClient({
                       </SelectContent>
                     </Select>
                   </div>
-                  <div>
+                  <div className="space-y-1.5">
                     <Label htmlFor="edit-fecha-inicio">{t("startDate")}</Label>
                     <Input
                       id="edit-fecha-inicio"
                       type="date"
+                      className="min-h-11 rounded-xl"
                       value={editFechaInicio}
                       onChange={(e) => setEditFechaInicio(e.target.value)}
                     />
                   </div>
-                  <div>
+                  <div className="space-y-1.5">
                     <Label htmlFor="edit-fecha-fin">{t("expires")}</Label>
                     <Input
                       id="edit-fecha-fin"
                       type="date"
+                      className="min-h-11 rounded-xl"
                       value={editFechaFin}
                       onChange={(e) => setEditFechaFin(e.target.value)}
                     />
@@ -555,7 +577,7 @@ export function UserDetailClient({
                     type="button"
                     onClick={updateMembership}
                     disabled={loading}
-                    className="w-full"
+                    className="w-full min-h-11 rounded-xl font-semibold"
                   >
                     {loading ? tc("loading") : tc("save")}
                   </Button>
@@ -565,7 +587,7 @@ export function UserDetailClient({
           ) : (
             <>
               <Select value={planId} onValueChange={setPlanId}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-full sm:w-52 min-h-11 rounded-xl">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -580,6 +602,7 @@ export function UserDetailClient({
                 <Button
                   onClick={() => assignPlan(false)}
                   disabled={loading || !planId}
+                  className="min-h-11 rounded-xl font-semibold"
                 >
                   {loading ? tc("loading") : t("assignPlanAuto")}
                 </Button>
@@ -598,7 +621,9 @@ export function UserDetailClient({
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button variant="outline">{t("activateMonth")}</Button>
+                  <Button variant="outline" className="min-h-11 rounded-xl">
+                    {t("activateMonth")}
+                  </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
@@ -608,12 +633,13 @@ export function UserDetailClient({
                     {t("activateMonthDesc")}
                   </p>
                   <div className="space-y-3">
-                    <div>
+                    <div className="space-y-1.5">
                       <Label htmlFor="activate-fecha-fin">{t("expires")}</Label>
                       <Input
                         id="activate-fecha-fin"
                         name="activate-fecha-fin"
                         type="date"
+                        className="min-h-11 rounded-xl"
                         value={activateFechaFin}
                         onChange={(e) => setActivateFechaFin(e.target.value)}
                       />
@@ -625,7 +651,7 @@ export function UserDetailClient({
                       type="button"
                       onClick={() => assignPlan(true)}
                       disabled={loading || !planId}
-                      className="w-full"
+                      className="w-full min-h-11 rounded-xl font-semibold"
                     >
                       {loading ? tc("loading") : t("activateMonth")}
                     </Button>
@@ -643,9 +669,9 @@ export function UserDetailClient({
         title={ta("classHistory")}
         description={ta("classHistoryDesc")}
       >
-      <Card>
+      <Card className="rounded-2xl border-white/10 bg-card/50">
         <CardHeader>
-          <CardTitle>{ta("classHistory")}</CardTitle>
+          <CardTitle className="text-base">{ta("classHistory")}</CardTitle>
           <CardDescription>
             {ta("classHistoryDesc")}
             {classHistory.length > 0 && (
@@ -669,23 +695,44 @@ export function UserDetailClient({
       </Card>
       </FeatureGate>
 
-      <Card>
+      <Card className="rounded-2xl border-white/10 bg-card/50">
         <CardHeader>
-          <CardTitle>{ta("membershipHistory")}</CardTitle>
+          <CardTitle className="text-base">{ta("membershipHistory")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {membresias.map((m) => (
-            <div
-              key={m.id}
-              className="flex justify-between rounded-lg bg-secondary/30 px-3 py-2 text-sm"
-            >
-              <span>{m.plan?.nombre}</span>
-              <span className="text-muted-foreground">
-                {formatDate(m.fecha_inicio, locale)} –{" "}
-                {formatDate(m.fecha_fin, locale)} · {tm(m.estado)}
-              </span>
-            </div>
-          ))}
+          {membresias.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {ta("noMembershipHistory")}
+            </p>
+          ) : (
+            membresias.map((m) => (
+              <div
+                key={m.id}
+                className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-white/5 bg-black/20 px-3.5 py-2.5 text-sm"
+              >
+                <span className="font-medium truncate">
+                  {m.plan?.nombre ?? t("noMembership")}
+                </span>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums shrink-0">
+                  <span>
+                    {formatDate(m.fecha_inicio, locale)} –{" "}
+                    {formatDate(m.fecha_fin, locale)}
+                  </span>
+                  <Badge
+                    variant={
+                      syncMembresiaEstadoLocal(m.fecha_fin, m.estado) ===
+                      "vigente"
+                        ? "success"
+                        : "secondary"
+                    }
+                    className="text-[10px]"
+                  >
+                    {tm(syncMembresiaEstadoLocal(m.fecha_fin, m.estado))}
+                  </Badge>
+                </div>
+              </div>
+            ))
+          )}
         </CardContent>
       </Card>
     </div>

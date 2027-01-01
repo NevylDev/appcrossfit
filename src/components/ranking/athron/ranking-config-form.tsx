@@ -38,29 +38,42 @@ export function RankingConfigForm({
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div className="flex items-center justify-between rounded-xl border border-white/10 p-4">
-        <div>
-          <p className="font-semibold">{t("configEnabled")}</p>
-          <p className="text-xs text-muted-foreground">{t("configEnabledHint")}</p>
+    <div className="rounded-2xl border border-white/10 bg-card/50 p-4 sm:p-6 space-y-5 max-w-2xl">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/20 p-4">
+        <div className="min-w-0">
+          <p className="font-semibold text-sm">{t("configEnabled")}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+            {t("configEnabledHint")}
+          </p>
         </div>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={config.enabled}
-            onChange={(e) =>
-              setConfig({ ...config, enabled: e.target.checked })
-            }
-            className="h-4 w-4 rounded"
+        <button
+          type="button"
+          role="switch"
+          aria-checked={config.enabled}
+          aria-label={t("configEnabled")}
+          onClick={() => setConfig({ ...config, enabled: !config.enabled })}
+          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            config.enabled
+              ? "border-orange-500/50 bg-orange-500"
+              : "border-white/15 bg-white/10"
+          }`}
+        >
+          <span
+            className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+              config.enabled ? "translate-x-6" : "translate-x-1"
+            }`}
           />
-        </label>
+        </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <Label>{t("configAttendance")}</Label>
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">
+            {t("configAttendance")}
+          </Label>
           <Input
             type="number"
+            className="min-h-11 rounded-xl tabular-nums"
             value={config.attendance_points}
             onChange={(e) =>
               setConfig({
@@ -70,10 +83,13 @@ export function RankingConfigForm({
             }
           />
         </div>
-        <div>
-          <Label>{t("configMinAttendances")}</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">
+            {t("configMinAttendances")}
+          </Label>
           <Input
             type="number"
+            className="min-h-11 rounded-xl tabular-nums"
             value={config.min_attendances_to_rank}
             onChange={(e) =>
               setConfig({
@@ -85,19 +101,25 @@ export function RankingConfigForm({
         </div>
       </div>
 
-      <div>
-        <Label>{t("configTagline")}</Label>
+      <div className="space-y-1.5">
+        <Label className="text-xs font-semibold text-foreground/90">
+          {t("configTagline")}
+        </Label>
         <Input
+          className="min-h-11 rounded-xl"
           value={config.tagline}
           onChange={(e) => setConfig({ ...config, tagline: e.target.value })}
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <Label>{t("configPositionFloor")}</Label>
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">
+            {t("configPositionFloor")}
+          </Label>
           <Input
             type="number"
+            className="min-h-11 rounded-xl tabular-nums"
             value={config.position_points_floor}
             onChange={(e) =>
               setConfig({
@@ -107,10 +129,13 @@ export function RankingConfigForm({
             }
           />
         </div>
-        <div>
-          <Label>{t("configRxBonus")}</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-foreground/90">
+            {t("configRxBonus")}
+          </Label>
           <Input
             type="number"
+            className="min-h-11 rounded-xl tabular-nums"
             value={config.rx_bonus_points}
             onChange={(e) =>
               setConfig({
@@ -122,12 +147,15 @@ export function RankingConfigForm({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3.5 grid-cols-1 sm:grid-cols-3">
         {(["small", "medium", "large"] as const).map((tier) => (
-          <div key={tier}>
-            <Label>{t(`configEvolution_${tier}`)}</Label>
+          <div key={tier} className="space-y-1.5">
+            <Label className="text-xs font-semibold text-foreground/90">
+              {t(`configEvolution_${tier}`)}
+            </Label>
             <Input
               type="number"
+              className="min-h-11 rounded-xl tabular-nums"
               value={config.evolution_bonuses[tier]}
               onChange={(e) =>
                 setConfig({
@@ -143,13 +171,23 @@ export function RankingConfigForm({
         ))}
       </div>
 
-      <Button onClick={() => void save()} disabled={loading} className="w-full">
+      <Button
+        onClick={() => void save()}
+        disabled={loading}
+        className="w-full min-h-12 rounded-xl font-semibold"
+      >
         {loading ? tc("loading") : t("configSave")}
       </Button>
 
-      {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+      {error && (
+        <p className="text-sm text-red-400 text-center rounded-xl bg-red-500/10 border border-red-500/20 px-3 py-2">
+          {error}
+        </p>
+      )}
       {saved && (
-        <p className="text-sm text-green-400 text-center">{t("configSaved")}</p>
+        <p className="text-sm text-emerald-400 text-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3 py-2">
+          {t("configSaved")}
+        </p>
       )}
     </div>
   );

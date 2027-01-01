@@ -47,6 +47,7 @@ export function DashboardTodayTimeline({
   locale,
   labels,
   hideHeader = false,
+  defaultExpandFirst = false,
 }: {
   events: DashboardActivityEvent[];
   today: string;
@@ -60,11 +61,16 @@ export function DashboardTodayTimeline({
     types: Record<DashboardActivityEvent["type"], string>;
   };
   hideHeader?: boolean;
+  defaultExpandFirst?: boolean;
 }) {
   const t = useTranslations("adminDashboard.today");
   const dayGroups = useMemo(() => groupActivityByDay(events), [events]);
 
-  const [expandedDays, setExpandedDays] = useState<Set<string>>(() => new Set());
+  const [expandedDays, setExpandedDays] = useState<Set<string>>(() =>
+    defaultExpandFirst && dayGroups[0]
+      ? new Set([dayGroups[0].dateKey])
+      : new Set()
+  );
 
   const toggleDay = (dateKey: string) => {
     setExpandedDays((prev) => {
@@ -76,7 +82,7 @@ export function DashboardTodayTimeline({
   };
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+    <section className="rounded-2xl border border-white/10 bg-card/50 p-4 sm:p-5">
       {!hideHeader && (
         <div className="mb-4">
           <p className="text-sm font-bold">{labels.title}</p>
@@ -85,9 +91,11 @@ export function DashboardTodayTimeline({
       )}
 
       {dayGroups.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{labels.empty}</p>
+        <div className="rounded-xl border border-dashed border-white/10 bg-black/15 py-8 px-4 text-center">
+          <p className="text-sm text-muted-foreground">{labels.empty}</p>
+        </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {dayGroups.map((group) => {
             const isOpen = expandedDays.has(group.dateKey);
             const heading = dayHeading(
@@ -104,8 +112,9 @@ export function DashboardTodayTimeline({
               >
                 <button
                   type="button"
+                  aria-expanded={isOpen}
                   onClick={() => toggleDay(group.dateKey)}
-                  className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-white/[0.03] transition-colors"
+                  className="flex w-full min-h-12 items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-white/[0.03] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold capitalize">{heading}</p>

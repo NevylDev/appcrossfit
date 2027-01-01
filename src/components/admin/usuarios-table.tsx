@@ -260,8 +260,22 @@ export function UsuariosTable({
       }
     );
 
-  const profileHref = (id: string) =>
-    `/admin/usuarios/${id}${returnParam ? `?ret=${encodeURIComponent(returnParam)}` : ""}`;
+  const profileHref = (id: string, extra?: { editContact?: boolean }) => {
+    const params = new URLSearchParams();
+    if (extra?.editContact) params.set("editContact", "1");
+    if (returnParam) params.set("ret", returnParam);
+    const qs = params.toString();
+    return `/admin/usuarios/${id}${qs ? `?${qs}` : ""}`;
+  };
+
+  const membershipTone = (u: AthleteInboxRow) => {
+    if (u.membershipStatus === "activo") return "text-emerald-400/90 font-medium";
+    if (u.membershipStatus === "por_vencer" || u.membershipStatus === "pendiente_pago") {
+      return "text-amber-300/90 font-medium";
+    }
+    if (u.membershipStatus === "vencida") return "text-red-400/80";
+    return "text-muted-foreground";
+  };
 
   const priorityItems = [
     {
@@ -305,7 +319,7 @@ export function UsuariosTable({
 
   return (
     <div className="space-y-4">
-      {/* KPIs: 3 + 2 bento simétrico en móvil, 5 columnas en desktop */}
+      {/* KPIs: 3 + 2 bento simétrico en móvil/tablet, 5 columnas en desktop */}
       <div className="grid grid-cols-6 lg:grid-cols-5 gap-2 sm:gap-3">
         {KPI_VIEWS.map((kpi) => {
           const selected = view === kpi.view;
@@ -314,21 +328,35 @@ export function UsuariosTable({
               key={kpi.key}
               type="button"
               onClick={() => onViewChange(kpi.view)}
+              aria-pressed={selected}
               className={cn(
-                "flex flex-col justify-between rounded-2xl border bg-card/50 px-3 py-3 text-left transition-colors min-h-[76px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex flex-col justify-between rounded-2xl border bg-card/50 px-3 py-3 text-left transition-colors min-h-[88px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 kpi.accent,
                 kpi.mobileSpan,
                 selected
-                  ? "ring-1 ring-orange-500/50 bg-orange-500/10"
+                  ? "ring-1 ring-orange-500/60 border-orange-500/50 bg-orange-500/10"
                   : "hover:bg-white/[0.03]"
               )}
             >
-              <p className="text-[10px] sm:text-[11px] uppercase tracking-wide text-muted-foreground font-semibold leading-tight truncate">
-                {tinbox(`kpis.${kpi.key}`)}
-              </p>
-              <p className="mt-2 text-2xl font-black tabular-nums leading-none text-foreground">
-                {kpiValue(kpi.key)}
-              </p>
+              <div className="flex items-center justify-between gap-1.5 min-w-0">
+                <p className="text-[10px] sm:text-[11px] uppercase tracking-wide text-muted-foreground font-semibold leading-tight truncate">
+                  {tinbox(`kpis.${kpi.key}`)}
+                </p>
+                {selected && (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400"
+                    aria-hidden
+                  />
+                )}
+              </div>
+              <div className="mt-2">
+                <p className="text-2xl font-black tabular-nums leading-none text-foreground">
+                  {kpiValue(kpi.key)}
+                </p>
+                <p className="mt-1 hidden sm:block text-[11px] text-muted-foreground/85 truncate">
+                  {tinbox(`kpisHint.${kpi.key}`)}
+                </p>
+              </div>
             </button>
           );
         })}
@@ -476,23 +504,23 @@ export function UsuariosTable({
       )}
 
       {/* Desktop table */}
-      <div className="rounded-2xl border border-white/5 overflow-hidden hidden md:block">
+      <div className="rounded-2xl border border-white/10 bg-card/40 overflow-x-auto hidden md:block">
         <table className="w-full text-sm">
-          <thead className="bg-secondary/40">
+          <thead className="bg-white/[0.03]">
             <tr>
-              <th className="text-left p-4 font-semibold text-muted-foreground">
+              <th className="text-left p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                 {tinbox("columns.name")}
               </th>
-              <th className="text-left p-4 font-semibold text-muted-foreground">
+              <th className="text-left p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                 {tinbox("columns.status")}
               </th>
-              <th className="text-left p-4 font-semibold text-muted-foreground">
+              <th className="text-left p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                 {tinbox("columns.lastAttendance")}
               </th>
-              <th className="text-left p-4 font-semibold text-muted-foreground">
+              <th className="text-left p-4 text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                 {tinbox("columns.membership")}
               </th>
-              <th className="p-4 text-right font-semibold text-muted-foreground">
+              <th className="p-4 text-right text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                 {tinbox("columns.actions")}
               </th>
             </tr>
@@ -500,47 +528,68 @@ export function UsuariosTable({
           <tbody>
             {filtered.map((u) => {
               const status = resolveAttentionCenterStatus(u);
+              const hasPhone = Boolean(u.telefono?.trim());
               return (
                 <tr
                   key={u.id}
-                  className="border-t border-white/5 hover:bg-white/[0.02]"
+                  className="border-t border-white/5 hover:bg-white/[0.025] transition-colors"
                 >
                   <td className="p-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Avatar className="h-9 w-9">
+                    <Link
+                      href={profileHref(u.id)}
+                      className="flex items-center gap-3 min-w-0 group"
+                    >
+                      <Avatar className="h-9 w-9 shrink-0 ring-1 ring-white/10">
                         {u.foto_url ? (
                           <AvatarImage src={u.foto_url} alt="" />
                         ) : null}
-                        <AvatarFallback>
+                        <AvatarFallback className="text-xs font-semibold">
                           {initials(u.nombre_completo)}
                         </AvatarFallback>
                       </Avatar>
-                      <p className="font-medium truncate">{u.nombre_completo}</p>
-                    </div>
+                      <p className="font-semibold truncate group-hover:text-orange-300 transition-colors">
+                        {u.nombre_completo}
+                      </p>
+                    </Link>
                   </td>
-                  <td className="p-4">
+                  <td className="p-4 whitespace-nowrap">
                     <StatusBadge status={status} labels={statusLabels} />
                   </td>
-                  <td className="p-4 text-muted-foreground tabular-nums">
+                  <td className="p-4 text-muted-foreground tabular-nums whitespace-nowrap">
                     {attendanceLabel(u.daysSinceAttendance)}
                   </td>
-                  <td className="p-4 text-muted-foreground">
+                  <td className={cn("p-4 whitespace-nowrap", membershipTone(u))}>
                     {membershipLabel(u)}
                   </td>
                   <td className="p-4">
                     <div className="flex items-center justify-end gap-1.5">
-                      <WhatsAppReminderButton
-                        phone={u.telefono}
-                        nombre={u.nombre_completo}
-                        fechaFin={u.fechaFin}
-                        locale={locale}
-                        type={u.whatsappType}
-                        boxName={boxName}
-                        athleteId={u.id}
-                        compact
-                      />
+                      {hasPhone ? (
+                        <WhatsAppReminderButton
+                          phone={u.telefono}
+                          nombre={u.nombre_completo}
+                          fechaFin={u.fechaFin}
+                          locale={locale}
+                          type={u.whatsappType}
+                          boxName={boxName}
+                          athleteId={u.id}
+                          compact
+                          compactLabel
+                        />
+                      ) : (
+                        <Link
+                          href={profileHref(u.id, { editContact: true })}
+                          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-orange-500/25 bg-orange-500/[0.07] px-2.5 text-xs font-semibold text-orange-300 hover:border-orange-500/45 hover:bg-orange-500/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                          <span>{tinbox("addPhoneAction")}</span>
+                        </Link>
+                      )}
                       <Link href={profileHref(u.id)}>
-                        <Button variant="ghost" size="sm" className="min-h-10">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-9 rounded-xl font-medium"
+                        >
                           {tinbox("openProfile")}
                         </Button>
                       </Link>
@@ -549,7 +598,7 @@ export function UsuariosTable({
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="min-h-10 min-w-10"
+                            className="h-9 w-9 rounded-xl"
                             aria-label={tinbox("moreActions")}
                           >
                             <MoreHorizontal className="h-4 w-4" />
@@ -570,9 +619,30 @@ export function UsuariosTable({
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <p className="text-center text-muted-foreground py-10 px-4">
-            {emptyMessage}
-          </p>
+          <div className="py-12 px-4 text-center space-y-3">
+            <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+            {(view !== "all" || search) ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-10 rounded-xl"
+                onClick={clearFilters}
+              >
+                {tinbox("clearFilters")}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                className="min-h-10 rounded-xl gap-1.5"
+                onClick={() => setCreateOpen(true)}
+              >
+                <UserPlus className="h-4 w-4" aria-hidden />
+                {t("createUser")}
+              </Button>
+            )}
+          </div>
         )}
       </div>
 
@@ -586,22 +656,22 @@ export function UsuariosTable({
               className="rounded-2xl border border-white/10 bg-card/50 p-4 space-y-3"
             >
               <div className="flex items-start gap-3">
-                <Avatar className="h-11 w-11">
+                <Avatar className="h-11 w-11 shrink-0 ring-1 ring-white/10">
                   {u.foto_url ? (
                     <AvatarImage src={u.foto_url} alt="" />
                   ) : null}
                   <AvatarFallback>{initials(u.nombre_completo)}</AvatarFallback>
                 </Avatar>
-                <div className="min-w-0 flex-1 space-y-2">
+                <div className="min-w-0 flex-1 space-y-1.5">
                   <p className="font-bold text-base truncate">
                     {u.nombre_completo}
                   </p>
                   <StatusBadge status={status} labels={statusLabels} />
-                  <p className="text-sm text-muted-foreground tabular-nums">
-                    {attendanceLabel(u.daysSinceAttendance)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {membershipLabel(u)}
+                  <p className="text-xs text-muted-foreground tabular-nums pt-0.5">
+                    {attendanceLabel(u.daysSinceAttendance)} ·{" "}
+                    <span className={membershipTone(u)}>
+                      {membershipLabel(u)}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -619,11 +689,11 @@ export function UsuariosTable({
                   />
                 ) : (
                   <Link
-                    href={profileHref(u.id)}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-orange-300 hover:border-orange-500/35 hover:bg-orange-500/10 transition-colors"
+                    href={profileHref(u.id, { editContact: true })}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-orange-500/25 bg-orange-500/[0.08] px-3 text-xs font-semibold text-orange-300 hover:border-orange-500/45 hover:bg-orange-500/15 transition-colors"
                   >
                     <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    <span>{t("addPhoneCta")}</span>
+                    <span>{tinbox("addPhoneAction")}</span>
                   </Link>
                 )}
                 <Link href={profileHref(u.id)} className="flex-1 min-w-0">
@@ -636,7 +706,7 @@ export function UsuariosTable({
                     <Button
                       variant="outline"
                       size="icon"
-                      className="min-h-11 min-w-11"
+                      className="min-h-11 min-w-11 rounded-xl"
                       aria-label={tinbox("moreActions")}
                     >
                       <MoreHorizontal className="h-4 w-4" />
@@ -654,7 +724,30 @@ export function UsuariosTable({
           );
         })}
         {filtered.length === 0 && (
-          <p className="text-center text-muted-foreground py-8">{emptyMessage}</p>
+          <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] py-10 px-4 text-center space-y-3">
+            <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+            {(view !== "all" || search) ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-11 rounded-xl"
+                onClick={clearFilters}
+              >
+                {tinbox("clearFilters")}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                className="min-h-11 rounded-xl gap-1.5"
+                onClick={() => setCreateOpen(true)}
+              >
+                <UserPlus className="h-4 w-4" aria-hidden />
+                {t("createUser")}
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </div>

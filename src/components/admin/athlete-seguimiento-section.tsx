@@ -38,10 +38,10 @@ export function AthleteSeguimientoSection({
             : t("status.none");
 
   return (
-    <Card>
+    <Card className="rounded-2xl border-white/10 bg-card/50">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between space-y-0">
         <div>
-          <CardTitle>{t("sectionTitle")}</CardTitle>
+          <CardTitle className="text-base">{t("sectionTitle")}</CardTitle>
           <CardDescription>{t("privacyNotice")}</CardDescription>
         </div>
         {!tableMissing ? (

@@ -29,7 +29,7 @@ export default async function AdminPlanesPage({
       entitlements={entitlements}
       featureKey="membresias"
       title={t("title")}
-      description={t("title")}
+      description={t("subtitle")}
     >
       <PlanesAdmin planes={planes ?? []} boxId={profile.box_id!} />
     </FeatureGate>

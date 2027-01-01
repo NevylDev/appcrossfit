@@ -68,15 +68,20 @@ export default async function MisAtletasPage({
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div>
-        <h1 className="text-3xl font-black brand-text">{t("title")}</h1>
-        <p className="text-muted-foreground mt-1">{t("subtitle")}</p>
+        <h1 className="hidden md:block text-2xl md:text-3xl font-black brand-text">
+          {t("title")}
+        </h1>
+        <p className="text-xs sm:text-sm text-muted-foreground md:mt-1">
+          {t("subtitle")}
+        </p>
       </div>
       <AtletasResumenList
         athletes={athletes}
         locale={locale}
         gymTimezone={boxConfig.timezone}
+        canOpenExpediente={profile.rol !== "coach"}
       />
     </div>
   );

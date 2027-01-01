@@ -46,6 +46,10 @@ export default async function UserDetailPage({
   const sp = await searchParams;
   const retRaw = Array.isArray(sp.ret) ? sp.ret[0] : sp.ret;
   const backHref = decodeUsuariosReturnParam(retRaw);
+  const editContactRaw = Array.isArray(sp.editContact)
+    ? sp.editContact[0]
+    : sp.editContact;
+  const initialOpenContact = editContactRaw === "1";
 
   const adminProfile = await requireAdmin(locale);
   const supabase = await createClient();
@@ -143,17 +147,19 @@ export default async function UserDetailPage({
     : false;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start gap-4">
-        <Avatar className="h-16 w-16">
+    <div className="space-y-5 md:space-y-6">
+      <div className="flex items-center gap-3.5 sm:gap-4">
+        <Avatar className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 ring-1 ring-white/15">
           {user.foto_url ? <AvatarImage src={user.foto_url} alt="" /> : null}
-          <AvatarFallback className="text-lg">
+          <AvatarFallback className="text-base sm:text-lg font-bold">
             {initials(user.nombre_completo)}
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0 space-y-1">
-          <h1 className="text-3xl font-black truncate">{user.nombre_completo}</h1>
-          <p className="text-sm text-muted-foreground">
+        <div className="min-w-0 space-y-0.5">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight truncate">
+            {user.nombre_completo}
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             {ta("joinedOn", {
               date: formatDate(user.created_at.slice(0, 10), locale),
             })}
@@ -208,6 +214,7 @@ export default async function UserDetailPage({
         planes={planes ?? []}
         locale={locale}
         entitlements={entitlements}
+        initialOpenContact={initialOpenContact}
         progressSummary={{
           recentPrs: recentPrs.map((p) => ({
             ejercicio: p.ejercicio,

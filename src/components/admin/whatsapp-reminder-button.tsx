@@ -27,6 +27,8 @@ export function WhatsAppReminderButton({
   athleteId,
   /** Icon-only / no follow-up prompt — for dense dashboards. */
   compact = false,
+  /** Show concise "WhatsApp" label alongside icon even in compact mode. */
+  compactLabel = false,
 }: {
   phone: string | null | undefined;
   nombre: string;
@@ -38,6 +40,7 @@ export function WhatsAppReminderButton({
   boxName?: string;
   athleteId?: string;
   compact?: boolean;
+  compactLabel?: boolean;
 }) {
   const t = useTranslations("admin");
   const tseg = useTranslations("admin.athletesInbox.seguimiento");
@@ -73,6 +76,7 @@ export function WhatsAppReminderButton({
         }}
         className={className}
         aria-label="WhatsApp"
+        title="WhatsApp"
       >
         <Button
           type="button"
@@ -80,12 +84,14 @@ export function WhatsAppReminderButton({
           variant="outline"
           className={
             compact
-              ? "h-11 w-11 p-0 border-green-600/40 text-green-400 hover:bg-green-600/10"
-              : "gap-1.5 min-h-11 border-green-600/40 text-green-400 hover:bg-green-600/10 hover:text-green-300 w-full sm:w-auto"
+              ? compactLabel
+                ? "h-9 gap-1.5 rounded-xl px-2.5 border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs font-semibold"
+                : "h-11 w-11 rounded-xl p-0 border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200"
+              : "gap-1.5 min-h-11 rounded-xl border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 w-full sm:w-auto font-semibold"
           }
         >
-          <MessageCircle className="h-4 w-4" />
-          {compact ? null : "WhatsApp"}
+          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
+          {compact && !compactLabel ? null : "WhatsApp"}
         </Button>
       </a>
       {athleteId && !compact && promptRegister ? (

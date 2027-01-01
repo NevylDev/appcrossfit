@@ -23,23 +23,31 @@ export function AdminRankingTabs({
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex gap-2 border-b border-white/10 pb-2">
-        {tabs.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={cn(
-              "rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
-              tab === id
-                ? "bg-orange-500/20 text-orange-300"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {label}
-          </button>
-        ))}
+    <div className="space-y-5 md:space-y-6">
+      <div
+        role="tablist"
+        className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none border-b border-white/10"
+      >
+        {tabs.map(({ id, label }) => {
+          const active = tab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(id)}
+              className={cn(
+                "min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active
+                  ? "bg-orange-500/15 text-orange-300 ring-1 ring-inset ring-orange-500/35"
+                  : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
       {tab === "preview" && preview}
       {tab === "config" && config}

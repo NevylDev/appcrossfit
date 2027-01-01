@@ -166,6 +166,9 @@
     "legacy": "Legacy",
     "ranking": "Ranking",
     "athletes": "Mis atletas",
+    "performance": "Rendimiento",
+    "activity": "Actividad",
+    "backToDashboard": "Volver al dashboard",
     "mobileTabs": {
       "myBookings": "Reservas",
       "membership": "Membresía",
@@ -198,6 +201,12 @@
     "unmarkedSkillsCount": "{count} skills sin marcar",
     "mobileSummary": "{goals} obj · {skills} skills · {prs} PR",
     "athletesFound": "atletas encontrados",
+    "filterAll": "Todos",
+    "filterActive": "Vigentes",
+    "filterExpiring": "Por vencer",
+    "filterExpired": "Vencidos",
+    "clearFilters": "Limpiar filtros",
+    "openExpediente": "Ver expediente",
     "emptyTitle": "No hay atletas para mostrar",
     "emptyDescription": "Cuando existan socios registrados en este box, aparecerán aquí.",
     "coachGoal": "Objetivo con el coach",
@@ -700,11 +709,19 @@
       "noAttendance": "Sin asistencias",
       "kpis": {
         "total": "Total usuarios",
-        "active": "Activos",
+        "active": "Al día",
         "expiring": "Por vencer",
         "expired": "Vencidos",
         "inactive": "Sin asistir +10 días"
       },
+      "kpisHint": {
+        "total": "Registrados en tu box",
+        "active": "Vigentes y asistiendo",
+        "expiring": "Renovación próxima",
+        "expired": "Requieren renovación",
+        "inactive": "10+ días sin clase"
+      },
+      "addPhoneAction": "Agregar tel.",
       "status": {
         "active": "Activo",
         "expiring": "Por vencer",
@@ -717,7 +734,7 @@
         "never": "—"
       },
       "membershipLine": {
-        "active": "Activa",
+        "active": "Vigente",
         "expiresIn": "Vence en {days} días",
         "expiredAgo": "Venció hace {days} días",
         "none": "Sin membresía"
@@ -842,6 +859,11 @@
     "createCoachSuccess": "Coach creado. Se envió un correo de confirmación — comparte la contraseña con el coach para que pueda entrar tras confirmar.",
     "coachesTitle": "Coaches",
     "coachesSubtitle": "Agrega coaches manualmente. Ellos solo verán sus clases y podrán marcar asistencia.",
+    "coachesSearchPlaceholder": "Buscar por nombre, correo o teléfono…",
+    "coachesEmptyTitle": "Aún no hay coaches registrados",
+    "coachesEmptyDesc": "Crea cuentas para tus coaches para asignarles clases y pase de lista.",
+    "coachesCount": "{count, plural, =1 {1 coach} other {# coaches}}",
+    "noMembershipHistory": "Aún no hay membresías registradas para este atleta.",
     "editCoach": "Editar coach",
     "viewCredentials": "Ver credenciales",
     "loginUser": "Usuario (correo)",
@@ -1039,7 +1061,9 @@
       "pageTitle": "Actividad del box",
       "pageSubtitle": "Reservas, asistencias, PRs y skills de los últimos días",
       "searchPlaceholder": "Buscar por atleta o evento…",
-      "noResults": "Ningún evento coincide con tu búsqueda."
+      "noResults": "Ningún evento coincide con tu búsqueda.",
+      "filterAll": "Todo",
+      "clearFilters": "Limpiar filtros"
     },
     "weekly": {
       "title": "Resumen semanal",
@@ -1120,17 +1144,31 @@
       "columnLatestSkill": "Última skill",
       "viewProfile": "Ver perfil",
       "noResults": "Ningún atleta coincide con tu búsqueda.",
+      "clearFilters": "Limpiar filtros",
+      "prevPage": "Página anterior",
+      "nextPage": "Página siguiente",
       "resultsSummary": "{total} atletas · {active} activos · {prs} con PR · {skills} con skills",
       "pageOf": "Página {current} de {total}"
     }
   },
   "plans": {
     "title": "Planes",
+    "subtitle": "Administra los planes de membresía disponibles para tus atletas.",
+    "createPlan": "Crear plan",
+    "createAction": "Guardar plan",
     "name": "Nombre",
     "type": "Tipo",
     "duration": "Duración (días)",
     "price": "Precio",
     "active": "Activo",
+    "inactive": "Inactivo",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "daysUnit": "{days} días",
+    "noPrice": "Sin precio definido",
+    "activeCount": "{active} activos de {total}",
+    "emptyTitle": "Aún no has creado planes",
+    "emptyDesc": "Crea tu primer plan mensual o convenio para asignar membresías a tus atletas.",
     "types": {
       "mensual_fijo": "Mensual fijo",
       "convenio_externo": "Convenio externo"
@@ -1138,6 +1176,13 @@
   },
   "stats": {
     "title": "Estadísticas",
+    "subtitle": "Métricas históricas de asistencia, demanda por horario y ocupación de tu box.",
+    "emptyTitle": "Sin datos suficientes aún",
+    "emptyDesc": "Cuando haya clases y asistencias registradas en tu box, verás el análisis aquí.",
+    "goToClasses": "Ir a Clases",
+    "summaryClasses": "Clases registradas",
+    "summaryAttendances": "Asistencias",
+    "summaryOccupancy": "Ocupación promedio",
     "frequency": "Frecuencia por usuario",
     "frequencyUnit": "veces/semana",
     "demand": "Demanda por horario",
@@ -1424,6 +1469,7 @@
     "howAchievementsTitle": "Logros especiales",
     "howAchievementsDesc": "PRs, skills y hitos configurables suman puntos extra (una vez por logro).",
     "share": "WhatsApp",
+    "copied": "Copiado",
     "preview": "Vista previa",
     "whatsappShare": "🏆 Ranking Athron — ¡Mira quién lidera la liga!",
     "adminSubtitle": "Configura puntos, comparte el ranking y premia a tus atletas.",

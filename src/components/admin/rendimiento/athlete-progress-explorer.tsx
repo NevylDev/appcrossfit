@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { ArrowRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -127,19 +128,19 @@ export function AthleteProgressExplorer({
 
   if (athletes.length === 0) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
+      <section className="rounded-2xl border border-white/10 bg-card/50 p-5 md:p-6">
         <p className="text-sm font-bold">{labels.title}</p>
-        <p className="text-sm text-muted-foreground mt-4">{labels.empty}</p>
+        <p className="text-sm text-muted-foreground mt-3">{labels.empty}</p>
       </section>
     );
   }
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6 space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <section className="rounded-2xl border border-white/10 bg-card/50 p-4 sm:p-5 md:p-6 space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-sm font-bold">{labels.title}</p>
-          <p className="text-xs text-muted-foreground mt-1">{labels.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{labels.subtitle}</p>
         </div>
         <p className="text-xs text-muted-foreground tabular-nums shrink-0">
           {td("resultsSummary", {
@@ -151,9 +152,12 @@ export function AthleteProgressExplorer({
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
         <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             value={search}
             onChange={(e) => {
@@ -161,7 +165,7 @@ export function AthleteProgressExplorer({
               setPage(0);
             }}
             placeholder={labels.searchPlaceholder}
-            className="pl-9 bg-black/30 border-white/10"
+            className="min-h-11 rounded-xl pl-9 bg-black/25 border-white/10 text-base sm:text-sm"
           />
         </div>
         <Select
@@ -171,7 +175,7 @@ export function AthleteProgressExplorer({
             setPage(0);
           }}
         >
-          <SelectTrigger className="w-full lg:w-52 bg-black/30 border-white/10">
+          <SelectTrigger className="w-full lg:w-52 min-h-11 rounded-xl bg-black/25 border-white/10">
             <SelectValue placeholder={labels.sortLabel} />
           </SelectTrigger>
           <SelectContent>
@@ -183,20 +187,21 @@ export function AthleteProgressExplorer({
         </Select>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
         {filters.map(({ id, label }) => (
           <button
             key={id}
             type="button"
+            aria-pressed={filter === id}
             onClick={() => {
               setFilter(id);
               setPage(0);
             }}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+              "min-h-10 shrink-0 rounded-xl px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               filter === id
-                ? "bg-orange-500/15 text-orange-300 border border-orange-500/30"
-                : "bg-black/30 text-muted-foreground hover:text-foreground border border-white/5"
+                ? "bg-orange-500/15 text-orange-300 border border-orange-500/35"
+                : "bg-black/25 text-muted-foreground hover:text-foreground border border-white/10"
             )}
           >
             {label}
@@ -205,9 +210,22 @@ export function AthleteProgressExplorer({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-sm text-muted-foreground py-8 text-center">
-          {labels.noResults}
-        </p>
+        <div className="rounded-xl border border-dashed border-white/10 bg-black/15 py-10 px-4 text-center space-y-3">
+          <p className="text-sm text-muted-foreground">{labels.noResults}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-10 rounded-xl"
+            onClick={() => {
+              setSearch("");
+              setFilter("all");
+              setPage(0);
+            }}
+          >
+            {td("clearFilters")}
+          </Button>
+        </div>
       ) : (
         <>
           <div className="hidden md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto] gap-3 px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -223,17 +241,22 @@ export function AthleteProgressExplorer({
               <li key={row.id}>
                 <Link
                   href={`/admin/usuarios/${row.id}`}
-                  className="group flex flex-col gap-2 rounded-xl border border-white/5 bg-black/20 px-3 py-3 transition-colors hover:border-orange-500/25 hover:bg-orange-500/[0.03] md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center md:gap-3 md:py-2.5"
+                  className="group block rounded-xl border border-white/10 bg-black/20 px-3.5 py-3 transition-colors hover:border-orange-500/30 hover:bg-orange-500/[0.04] md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center md:gap-3 md:py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0 md:block">
                     <p className="text-sm font-semibold truncate group-hover:text-orange-200 transition-colors">
                       {row.name}
                     </p>
+                    <span className="md:hidden text-xs tabular-nums text-muted-foreground shrink-0">
+                      {row.frequency != null && row.frequency > 0
+                        ? `${row.frequency} ${labels.perWeek}`
+                        : "—"}
+                    </span>
                   </div>
 
-                  <div className="md:text-sm">
+                  <div className="hidden md:block text-sm">
                     {row.frequency != null && row.frequency > 0 ? (
-                      <span className="text-xs md:text-sm tabular-nums text-muted-foreground">
+                      <span className="tabular-nums text-muted-foreground">
                         {row.frequency} {labels.perWeek}
                       </span>
                     ) : (
@@ -241,39 +264,41 @@ export function AthleteProgressExplorer({
                     )}
                   </div>
 
-                  <div className="min-w-0 md:hidden text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {labels.columnLatestPr}
-                  </div>
-                  <div className="min-w-0">
-                    {row.latestPr ? (
-                      <p className="text-xs text-orange-300 truncate">
-                        {tp(`exercises.${row.latestPr.ejercicio}`)} ·{" "}
-                        {formatPrValue(
-                          row.latestPr.valor,
-                          row.latestPr.unidad as PrUnidad
-                        )}
+                  <div className="mt-2 grid grid-cols-2 gap-2 md:contents">
+                    <div className="min-w-0">
+                      <p className="md:hidden text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
+                        {labels.columnLatestPr}
                       </p>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
+                      {row.latestPr ? (
+                        <p className="text-xs text-orange-300 truncate">
+                          {tp(`exercises.${row.latestPr.ejercicio}`)} ·{" "}
+                          {formatPrValue(
+                            row.latestPr.valor,
+                            row.latestPr.unidad as PrUnidad
+                          )}
+                        </p>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="md:hidden text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
+                        {labels.columnLatestSkill}
+                      </p>
+                      {row.latestSkill ? (
+                        <p className="text-xs text-orange-300 truncate">
+                          {tp(`skills.${row.latestSkill.skill}`)}
+                        </p>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="min-w-0 md:hidden text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {labels.columnLatestSkill}
-                  </div>
-                  <div className="min-w-0">
-                    {row.latestSkill ? (
-                      <p className="text-xs text-orange-300 truncate">
-                        {tp(`skills.${row.latestSkill.skill}`)}
-                      </p>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
-                  </div>
-
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-orange-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 md:opacity-100">
+                  <span className="mt-2 md:mt-0 inline-flex items-center gap-1 text-xs font-semibold text-orange-400 shrink-0">
                     {labels.viewProfile}
-                    <ArrowRight className="h-3 w-3" />
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </span>
                 </Link>
               </li>
@@ -288,15 +313,15 @@ export function AthleteProgressExplorer({
                   total: totalPages,
                 })}
               </p>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={safePage === 0}
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-muted-foreground hover:text-foreground disabled:opacity-40"
-                  aria-label="Previous page"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-muted-foreground hover:bg-white/[0.04] hover:text-foreground disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={td("prevPage")}
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -304,10 +329,10 @@ export function AthleteProgressExplorer({
                   onClick={() =>
                     setPage((p) => Math.min(totalPages - 1, p + 1))
                   }
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-muted-foreground hover:text-foreground disabled:opacity-40"
-                  aria-label="Next page"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-muted-foreground hover:bg-white/[0.04] hover:text-foreground disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={td("nextPage")}
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" aria-hidden />
                 </button>
               </div>
             </div>

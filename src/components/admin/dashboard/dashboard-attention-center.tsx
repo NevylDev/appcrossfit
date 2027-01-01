@@ -113,8 +113,8 @@ function AttentionCaseRow({
         />
       ) : (
         <Link
-          href={`/admin/usuarios/${item.profileId}`}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold text-orange-300 hover:border-orange-500/35 hover:bg-orange-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          href={`/admin/usuarios/${item.profileId}?editContact=1`}
+          className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-orange-500/25 bg-orange-500/[0.08] px-2.5 text-xs font-semibold text-orange-300 hover:border-orange-500/45 hover:bg-orange-500/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>{ta("addPhoneCta")}</span>

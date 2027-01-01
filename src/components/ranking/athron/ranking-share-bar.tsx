@@ -33,21 +33,39 @@ export function RankingShareBar({
   )}`;
 
   return (
-    <div className="rounded-2xl border border-orange-500/25 bg-orange-500/5 p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-      <code className="flex-1 text-xs text-orange-200/90 break-all rounded-lg bg-black/30 px-3 py-2">
+    <div className="rounded-2xl border border-orange-500/25 bg-card/50 p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+      <code className="flex-1 min-w-0 text-xs text-orange-200/90 break-all rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5">
         {shareUrl}
       </code>
-      <div className="flex gap-2 shrink-0">
-        <Button type="button" variant="outline" size="sm" onClick={() => void copy()}>
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+      <div className="flex flex-wrap gap-2 shrink-0">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11 rounded-xl gap-1.5 border-white/15 bg-white/[0.03]"
+          onClick={() => void copy()}
+        >
+          {copied ? (
+            <>
+              <Check className="h-4 w-4 text-emerald-400" aria-hidden />
+              <span className="text-emerald-300">{t("copied")}</span>
+            </>
+          ) : (
+            <Copy className="h-4 w-4" aria-hidden />
+          )}
         </Button>
-        <Button asChild size="sm">
+        <Button asChild size="sm" className="min-h-11 rounded-xl font-semibold">
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-            <Share2 className="h-4 w-4 mr-1.5" />
+            <Share2 className="h-4 w-4 mr-1.5" aria-hidden />
             {t("share")}
           </a>
         </Button>
-        <Button asChild variant="outline" size="sm">
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="min-h-11 rounded-xl border-white/15 bg-white/[0.03]"
+        >
           <Link href={previewHref} locale={locale} target="_blank">
             {t("preview")}
           </Link>
